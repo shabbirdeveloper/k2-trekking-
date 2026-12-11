@@ -1,0 +1,21 @@
+{
+  "tours": 20,
+  "guides": 40,
+  "archivePaths": [
+    "/category/tours/",
+    "/tour-type/expedition/",
+    "/tour-type/tour/",
+    "/tour-type/trekking/"
+  ],
+  "excluded": [
+    "/uncategorized/thmyl-fwry-1xbet-fy-lmrt-dlyl-ltsjyl-lthqq-wlaarwd/",
+    "/uncategorized/planets-and-their-different-worlds/",
+    "/uncategorized/test-post-b1a498b8-4d1b-4a62-934f-ae6cc8480a15-875837b801f34bdf/",
+    "/uncategorized/hello-world/",
+    "/category/uncategorized/"
+  ],
+  "empty": [],
+  "missing": [],
+  "media": 266,
+  "failedImages": []
+}

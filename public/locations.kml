@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2">
+  <Placemark>
+    <name>K2 Trekking &amp; Expedition</name>
+    <address>Shop No. 3, Thasang Market, Hussaini Chowk, Skardu 16100, Gilgit-Baltistan, Pakistan</address>
+    <Point><coordinates>75.5589314,35.2980215,0</coordinates></Point>
+  </Placemark>
+</kml>
