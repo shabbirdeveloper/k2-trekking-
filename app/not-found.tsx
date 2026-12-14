@@ -1,5 +1,7 @@
 import Link from 'next/link'
 
+export const metadata = { title: 'Page not found | K2 Trekking & Expedition', robots: { index: false, follow: true } }
+
 export default function NotFound() {
   return <section className="section wrap error-page">
     <h1>Page not found</h1>

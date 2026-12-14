@@ -1,22 +1,36 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { Accordion, Arrow, GuideCard, PageBanner, PhotoImage, RichText, Schema, SectionHeading, TourCard } from '../../components/ui'
+import { AboutPage } from '../../components/about-page'
+import { JsonLd } from '../../components/json-ld'
+import { EmailIcon, LocationIcon, PhoneIcon } from '../../components/contact-icons'
+import { PageBanner } from '../../components/page-banner'
+import { Accordion, articleMarkup, RichText } from '../../components/rich-text'
+import { Arrow, PhotoImage, SectionHeading, TourCard } from '../../components/ui'
 import { Catalogue } from '../../components/catalogue'
 import { Gallery } from '../../components/gallery'
 import { TripPlanner } from '../../components/planner'
-import { allPaths, catalog, faqSnippet, formatDate, guides, guidesByPath, hero, meta, organization, origin, site, tourOptions, tourSnippet, toursByPath, travelMonths, type Guide, type Tour } from '../../lib/site'
+import { allPaths, catalog, formatDate, guides, guidesByPath, hero, legacyGuideArchive, meta, site, tourOptions, toursByPath, travelMonths, type Guide, type Tour } from '../../lib/site'
+import { articleSnippet, faqSnippet, howToSnippet, serviceSnippet, tourSnippet } from '../../lib/structured-data'
 import { brand, email, location, maps, phoneLabel, telephone, waMessage, whatsapp } from '../../lib/contact'
+import { destinationCard } from '../../content/destinations'
+import { planningForGuide } from '../../content/guide-planning'
+import { planningForTour } from '../../content/tour-planning'
 
 type PageProps = { params: Promise<{ segments: string[] }> }
 
 const guidesHub = { title: 'Travel guides', path: '/blogs/' }
 const toursHub = { title: 'Destinations', path: '/tour/' }
+const featuredGuides = [
+  { path: '/tours/is-pakistan-safe-for-tourists/', title: 'Is Pakistan safe for tourists?', src: '/media/skardu-valley-02d675a5eb.webp', alt: 'Lakeside houses beneath the mountains of Skardu Valley' },
+  { path: '/tours/pakistan-trekking-permit/', title: 'Pakistan trekking permits', src: '/media/walking-along-goro-1-camp-baltoro-cf5ff1f45a.webp', alt: 'Two trekkers walking near Goro I on the Baltoro Glacier' },
+  { path: '/tours/k2-vs-everest-base-camp/', title: 'K2 vs Everest Base Camp', src: '/media/k2-base-camp-karakoram-range-9aef96ced4.webp', alt: 'Expedition tents at a camp in the Karakoram' },
+]
 const categories = [
-  { title: 'All destinations', path: '/tour/', category: '' },
-  { title: 'Treks', path: '/tour-type/trekking/', category: 'Treks' },
-  { title: 'Expeditions', path: '/tour-type/expedition/', category: 'Expeditions' },
-  { title: 'Cultural tours', path: '/tour-type/tour/', category: 'Tours' },
+  { title: 'All destinations', short: 'All', path: '/tour/', category: '', image: hero },
+  { title: 'Treks', path: '/tour-type/trekking/', category: 'Treks', image: '/media/porters-in-snow-lake-9d7396e722.webp' },
+  { title: 'Expeditions', path: '/tour-type/expedition/', category: 'Expeditions', image: '/media/snow-lake-trek-in-the-karakoram-d86b889aa8.webp' },
+  { title: 'Cultural tours', short: 'Tours', path: '/tour-type/tour/', category: 'Tours', image: '/media/skardu-valley-02d675a5eb.webp' },
 ]
 
 const info = {
@@ -25,10 +39,10 @@ const info = {
   '/tour-type/expedition/': { title: 'Mountaineering expeditions', description: 'Explore Karakoram expeditions with a local team in Skardu, including Trango Towers, Spantik and K2.' },
   '/tour-type/tour/': { title: 'Cultural tours', description: 'Discover the mountain valleys, villages and landscapes of northern Pakistan.' },
   '/blogs/': { title: 'Travel guides', description: 'Route notes, permit information and planning guides for travel in the Karakoram and northern Pakistan.' },
-  '/category/tours/': { title: 'Tour and trekking guides', description: 'Browse more travel, trekking and expedition guides from K2 Trekking & Expedition.' },
+  [legacyGuideArchive]: { title: 'Tour and trekking guides', description: 'The travel guide library has moved. Find articles about trekking routes, permits, tour planning and mountaineering in the Karakoram and northern Pakistan.' },
   '/gallery/': { title: 'Gallery', description: 'Explore the Karakoram, its trails and expeditions in photos.' },
   '/contact-us/': { title: 'Contact us', description: 'Talk to our local Skardu team about trek dates, expedition logistics or a private trip.' },
-  '/about-us/': { title: 'About us', description: 'Meet K2 Trekking & Expedition, your local trekking and expedition team in Gilgit-Baltistan.' },
+  '/about-us/': { title: 'About us', description: 'We’re K2 Trekking & Expedition, a team of guides and climbers from Skardu, Gilgit-Baltistan.' },
 } as const
 
 type InfoPath = keyof typeof info
@@ -50,20 +64,24 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 function TourPage({ tour }: { tour: Tour }) {
   const duration = tour.duration && (/days?$/i.test(tour.duration) ? tour.duration : `${tour.duration} days`)
-  const k2FAQ = tour.path === '/tour/k2-base-camp-trek/'
-    ? site.homepage.faq.filter(entry => /route of the K2|how long|permit/i.test(entry.question))
-    : []
-  const faq = tour.faq.length ? tour.faq : k2FAQ
+  const planning = planningForTour(tour.path)
+  const faq = [...(planning?.faq ?? []), ...tour.faq]
+  const planningGuides = planning?.guides.flatMap(path => {
+    const guide = guidesByPath.get(path)
+    return guide ? [guide] : []
+  }) ?? []
+  const enquiryId = 'tour-enquiry'
   const related = catalog.filter(entry => entry.category === tour.category && entry.path !== tour.path).slice(0, 3)
   const tabs = [
     ['Overview', '#overvieww'], ['Departures', '#departure'],
     ...(tour.itinerary.length ? [['Itinerary', '#itenery']] : []),
-    ...(tour.included || tour.excluded ? [['Inclusions', '#inclusions']] : []),
+    ['Inclusions', '#inclusions'],
     ...(faq.length ? [['FAQs', '#tour_faqs']] : []),
+    ['Enquire', `#${enquiryId}`],
   ]
   return (
     <>
-      <PageBanner title={tour.title} description={tour.description} image={tour.cover || tour.image} parent={toursHub}>
+      <PageBanner title={tour.title} path={tour.path} description={tour.description} image={tour.cover || tour.image} parent={toursHub}>
         <ul className="trip-facts"><li>Pakistan</li>{duration && <li>{duration}</li>}<li>{tour.category}</li></ul>
       </PageBanner>
       <div className="tour-tabs">
@@ -74,11 +92,17 @@ function TourPage({ tour }: { tour: Tour }) {
         <div className="detail-main">
           <section id="overvieww">
             <h2 id="overview">Overview</h2>
-            <RichText html={tour.overview} />
+            {planning && <div className="rich-text"><p className="trip-summary">{planning.summary}</p></div>}
+            <RichText html={tour.overview} parentHeading={2} />
+            {planningGuides.length > 0 && <div className="rich-text">
+              <h3>Planning guides for this trip</h3>
+              <ul>{planningGuides.map(guide => <li key={guide.path}><Link href={guide.path} prefetch={false}>{guide.title}</Link></li>)}</ul>
+            </div>}
           </section>
 
           <section id="departure">
             <h2>Departures and costs</h2>
+            {planning?.scheduleNote && <p className="section-note">{planning.scheduleNote}</p>}
             {tour.departures.length > 0 ? <>
               <p className="section-note">Ask us to confirm the departure year, price and availability before making travel plans.</p>
               <div className="table-frame">
@@ -103,25 +127,31 @@ function TourPage({ tour }: { tour: Tour }) {
               {tour.itinerary.map((day, index) => <details key={`${day.title}-${index}`} open={index === 0}>
                 <summary>{day.title}</summary>
                 {(day.altitude || day.location) && <p className="day-facts">{[day.location, day.altitude].filter(Boolean).join(' · ')}</p>}
-                <RichText html={day.html} />
+                <RichText html={day.html} parentHeading={2} />
               </details>)}
             </div>
           </section>}
 
-          {tour.highlights && <section id="highlight"><RichText html={tour.highlights.replace(/^([\s\S]*?)<h2>\s*HIGHLIGHTS?\s*<\/h2>/i, '$1')} /></section>}
-
-          {(tour.included || tour.excluded) && <section id="inclusions">
-            <h2>Inclusions and exclusions</h2>
-            <div className="accordion">
-              {tour.included && <details id="inclusion" open><summary>Inclusions</summary><RichText html={tour.included} /></details>}
-              {tour.excluded && <details id="exclusion"><summary>Exclusions</summary><RichText html={tour.excluded} /></details>}
-            </div>
+          {tour.highlights && <section id="highlight">
+            <h2>Highlights</h2>
+            <RichText html={tour.highlights.replace(/^([\s\S]*?)<h2>\s*HIGHLIGHTS?\s*<\/h2>/i, '$1')} parentHeading={2} />
           </section>}
+
+          <section id="inclusions">
+            <h2>Inclusions and exclusions</h2>
+            {(tour.included || tour.excluded) ? <div className="accordion">
+              {tour.included && <details id="inclusion" open><summary>Inclusions</summary><RichText html={tour.included} parentHeading={2} /></details>}
+              {tour.excluded && <details id="exclusion"><summary>Exclusions</summary><RichText html={tour.excluded} parentHeading={2} /></details>}
+            </div> : <>
+              <p>Ask the Skardu team for a written breakdown of what your quote covers, including any transport, accommodation, meals, guide services and permit arrangements.</p>
+              <a className="text-link" href={`#${enquiryId}`}>Request a breakdown <Arrow /></a>
+            </>}
+          </section>
           {faq.length > 0 && <section id="tour_faqs"><h2>Frequently asked questions</h2><Accordion entries={faq} /></section>}
           {tour.gallery.length > 0 && <section aria-label="Trip photos"><h2>Trip photos</h2><Gallery photos={tour.gallery.slice(0, 8)} /></section>}
         </div>
         <aside className="detail-aside">
-          <TripPlanner id="tour-enquiry" tours={tourOptions} months={travelMonths} selected={tour.title} />
+          <TripPlanner id={enquiryId} tours={tourOptions} months={travelMonths} selected={tour.title} />
           <div className="aside-contact"><strong>Talk to our Skardu team</strong><a href={`tel:${telephone}`}>{phoneLabel}</a><a href={`mailto:${email}`}>{email}</a></div>
         </aside>
       </div>
@@ -129,18 +159,25 @@ function TourPage({ tour }: { tour: Tour }) {
         <SectionHeading title="Explore more trips" href="/tour/" link="All destinations" />
         <div className="tour-grid">{related.map(entry => <TourCard key={entry.path} tour={entry} />)}</div>
       </div></section>}
-      <Schema value={tourSnippet(tour)} />
-      {faq.length > 0 && <Schema value={faqSnippet(faq)} />}
+      <JsonLd value={tourSnippet(tour, planning?.summary)} />
+      {faq.length > 0 && <JsonLd value={faqSnippet(faq)} />}
     </>
   )
 }
 
 function Article({ guide }: { guide: Guide }) {
   const formattedDate = formatDate(guide.date)
+  const formattedUpdate = formatDate(guide.modified)
+  const { faq, howTo } = articleMarkup(guide.content)
+  const planning = planningForGuide(guide.path)
   return (
     <>
-      <PageBanner title={guide.title} description={guide.description} image={guide.image} parent={guidesHub}>
-        {formattedDate && <p className="article-date"><time dateTime={guide.date}>{formattedDate}</time></p>}
+      <PageBanner title={guide.title} path={guide.path} description={guide.description} image={guide.image} parent={guidesHub}>
+        <p className="article-date">
+          By <Link href="/about-us/">{brand}</Link>
+          {formattedDate && <> · Published <time dateTime={guide.date}>{formattedDate}</time></>}
+          {formattedUpdate && formattedUpdate !== formattedDate && <> · Updated <time dateTime={guide.modified}>{formattedUpdate}</time></>}
+        </p>
       </PageBanner>
       <div className={`wrap article-grid ${guide.toc.length ? '' : 'without-contents'}`}>
         {guide.toc.length > 0 && <aside><details className="article-contents" open>
@@ -148,17 +185,17 @@ function Article({ guide }: { guide: Guide }) {
           <nav aria-label="Contents">{guide.toc.map(item => <a key={item.id} href={`#${item.id}`}>{item.title}</a>)}</nav>
         </details></aside>}
         <article className="article-body">
+          {planning && <div className="rich-text">
+            <p>{planning.summary}</p>
+            <p><Link href={planning.next.href} prefetch={false}>{planning.next.label}</Link></p>
+          </div>}
           <RichText html={guide.content} />
           <Link href="/blogs/" className="text-link">All travel guides <Arrow /></Link>
         </article>
       </div>
-      <Schema value={{
-        '@context': 'https://schema.org', '@type': 'BlogPosting', headline: guide.title,
-        description: guide.description, image: origin + (guide.image || hero),
-        url: origin + guide.path, mainEntityOfPage: origin + guide.path,
-        datePublished: guide.date || undefined, dateModified: guide.modified || undefined,
-        publisher: { '@id': organization['@id'] }, author: { '@id': organization['@id'] },
-      }} />
+      <JsonLd value={articleSnippet(guide)} />
+      {faq.length > 0 && <JsonLd value={faqSnippet(faq)} />}
+      {howTo && howTo.steps.length > 1 && <JsonLd value={howToSnippet(howTo.name, howTo.steps)} />}
     </>
   )
 }
@@ -166,50 +203,95 @@ function Article({ guide }: { guide: Guide }) {
 function IndexPage({ path, title, description }: { path: InfoPath; title: string; description: string }) {
   const chosen = categories.find(item => item.path === path)
   if (chosen) {
-    const items = catalog.filter(tour => !chosen.category || tour.category === chosen.category)
-      .map(({ path, title, description, category, price, duration, image }) => ({ path, title, description, category, price, duration, image }))
+    const items = catalog.filter(tour => !chosen.category || tour.category === chosen.category).map(destinationCard)
     return (
-      <>
-        <PageBanner title={title} description={description} />
-        <section className="section wrap">
+      <div className="destination-page" data-category={chosen.category}>
+        <PageBanner title={title} path={path} description={description} image={chosen.image} parent={path === toursHub.path ? undefined : toursHub} />
+        <section className="wrap destinations">
+          <h2 className="sr-only">Available trips</h2>
           <nav className="filter-links" aria-label="Tour categories">{categories.map(item =>
-            <Link key={item.path} href={item.path} aria-current={path === item.path ? 'page' : undefined}>{item.title}</Link>
+            <Link key={item.path} href={item.path} aria-current={path === item.path ? 'page' : undefined}>
+              {item.short ? <><span>{item.title}</span><span>{item.short}</span></> : item.title}
+            </Link>
           )}</nav>
           <Catalogue tours={items} />
         </section>
-      </>
+        {chosen.category && <JsonLd value={serviceSnippet(path, title, description)} />}
+      </div>
     )
   }
 
-  if (path === '/blogs/' || path === '/category/tours/') {
-    return <><PageBanner title={title} description={description} /><section className="section wrap"><div className="guide-grid guide-index">{guides.map(guide => <GuideCard key={guide.path} guide={guide} />)}</div></section></>
+  if (path === legacyGuideArchive) {
+    return <><PageBanner title={title} path={path} description={description} /><section className="section wrap">
+      <a href={guidesHub.path} className="button button-orange">View all travel guides <Arrow /></a>
+    </section></>
+  }
+
+  if (path === guidesHub.path) {
+    const featuredPaths = new Set(featuredGuides.map(guide => guide.path))
+    return <>
+      <PageBanner title={title} path={path} description={description} />
+      <div className="section wrap guide-library">
+        <section aria-labelledby="featured-guides-heading">
+          <h2 id="featured-guides-heading">Start planning</h2>
+          <div className="guide-featured">
+            {featuredGuides.map(guide => (
+              <Link className="guide-featured-link" key={guide.path} href={guide.path} aria-label={guide.title} prefetch={false}>
+                <div className="guide-featured-media"><PhotoImage src={guide.src} alt={guide.alt} /></div>
+                <div className="guide-featured-copy"><h3>{guide.title}</h3><Arrow /></div>
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section aria-labelledby="more-guides-heading">
+          <h2 id="more-guides-heading">More travel guides</h2>
+          <ul className="guide-library-list" role="list">
+            {guides.filter(guide => !featuredPaths.has(guide.path)).map(guide => (
+              <li key={guide.path}><Link href={guide.path} prefetch={false}>{guide.title}<Arrow /></Link></li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </>
   }
 
   if (path === '/gallery/') {
     const photos = [...new Map([...site.gallery, ...catalog.slice(0, 14).filter(tour => tour.image).map(tour => ({ src: tour.image, alt: tour.title }))].map(photo => [photo.src, photo])).values()]
-    return <><PageBanner title={title} description={description} /><section className="section wrap"><Gallery photos={photos} /></section></>
+    return <><PageBanner title={title} path={path} description={description} /><section className="section wrap"><Gallery photos={photos} /></section></>
   }
 
   if (path === '/about-us/') {
-    const photo = site.homepage.founderGallery[0]
-    return <><PageBanner title={title} description={description} /><section className="section wrap split about-grid">
-      <div className="prose-column"><RichText html={site.about} /><Link href="/contact-us/" className="button button-orange">Contact our team <Arrow /></Link></div>
-      <figure><PhotoImage src={photo?.src || hero} alt="K2 Trekking and Expedition team photos from Gilgit-Baltistan" /><figcaption><strong>Ali Abbas</strong> · Founder & Owner</figcaption></figure>
-    </section></>
+    return <AboutPage title={title} description={description} path={path} />
   }
 
-  return <><PageBanner title={title} description={description} /><section className="section wrap split contact-grid">
-    <div>
-      <h2>Our Skardu office</h2>
-      <address>{location}</address>
-      <dl>
-        <div><dt>Phone</dt><dd><a href={`tel:${telephone}`}>{phoneLabel}</a></dd></div>
-        <div><dt>Email</dt><dd><a href={`mailto:${email}`}>{email}</a></dd></div>
-      </dl>
-      <div className="button-row"><a className="button button-orange" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <Arrow /></a><a className="button button-outline" href={maps} target="_blank" rel="noreferrer">Get directions <Arrow /></a></div>
+  return <>
+    <PageBanner title={title} path={path} description={description} />
+    <div className="wrap contact-grid" id="contact">
+      <section className="contact-office" aria-labelledby="office-title">
+        <PhotoImage className="office-photo" src="/media/skardu-valley-02d675a5eb.webp" alt="Red-roofed houses by a lake in Skardu Valley" />
+        <h2 id="office-title">Our Skardu office</h2>
+        <address>
+          <div className="office-location">
+            <LocationIcon />
+            <div>
+              {location}
+              <a className="office-directions" href={maps} target="_blank" rel="noreferrer">Get directions <Arrow /></a>
+            </div>
+          </div>
+          <a href={`tel:${telephone}`}>
+            <PhoneIcon />
+            <span><span className="sr-only">Phone </span>{phoneLabel}</span>
+          </a>
+          <a href={`mailto:${email}`}>
+            <EmailIcon />
+            <span><span className="sr-only">Email </span>{email}</span>
+          </a>
+        </address>
+        <a className="button button-light" href={whatsapp} target="_blank" rel="noreferrer">Chat on WhatsApp <Arrow /></a>
+      </section>
+      <TripPlanner tours={tourOptions} months={travelMonths} expanded />
     </div>
-    <TripPlanner tours={tourOptions} months={travelMonths} expanded />
-  </section></>
+  </>
 }
 
 export default async function SitePage({ params }: PageProps) {

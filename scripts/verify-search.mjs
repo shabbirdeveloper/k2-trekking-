@@ -1,0 +1,208 @@
+import assert from 'node:assert/strict'
+import { readFile, readdir, stat } from 'node:fs/promises'
+import path from 'node:path'
+import { load } from 'cheerio'
+import sharp from 'sharp'
+
+const origin = 'https://k2trekkingandexpedition.com'
+const output = path.resolve('out')
+const read = file => readFile(path.join(output, file), 'utf8')
+const normalize = text => text.replace(/\s+/g, ' ').trim()
+const routes = new Map()
+const failures = []
+
+function verify(condition, message) {
+  if (!condition) failures.push(message)
+}
+
+async function collectPages(directory = '') {
+  for (const entry of await readdir(path.join(output, directory), { withFileTypes: true })) {
+    if (entry.isDirectory() && !entry.name.startsWith('_') && entry.name !== '404') {
+      await collectPages(path.posix.join(directory, entry.name))
+    } else if (entry.name === 'index.html') {
+      const route = directory ? `/${directory}/` : '/'
+      routes.set(route, load(await read(path.posix.join(directory, entry.name))))
+    }
+  }
+}
+
+await collectPages()
+assert(routes.has('/'), 'Build the site before running the search audit.')
+
+const sitemap = load(await read('sitemap.xml'), { xml: true })
+const sitemapIndex = load(await read('sitemap_index.xml'), { xml: true })
+const robots = await read('robots.txt')
+const llms = await read('llms.txt')
+const staging = !robots.includes('Sitemap:') && /Disallow:\s*\/$/m.test(robots)
+const sitemapURLs = sitemap('url > loc').map((_, el) => sitemap(el).text()).get()
+const indexedRoutes = new Set(sitemapURLs.map(url => new URL(url).pathname))
+const titles = new Set()
+const descriptions = new Set()
+const socialImages = new Set()
+const graphCounts = new Map()
+const expectedFaqRoutes = new Set(['/', '/tours/pakistan-trekking-permit/', '/tours/trango-towers-tour/', '/tours/k2-base-camp-trek-cost/', '/tours/is-pakistan-safe-for-tourists/'])
+const linksByRoute = new Map()
+const filesLinked = new Set()
+const anchorsByRoute = new Map([...routes].map(([route, $]) => [route, new Set($('[id]').toArray().map(el => $(el).attr('id')))]))
+let internalLinkCount = 0
+
+function verifySchema(route, $) {
+  const visible = normalize($('main').text())
+  const faqs = []
+  const data = new Map()
+
+  for (const script of $('script[type="application/ld+json"]').toArray()) {
+    const entry = JSON.parse($(script).html())
+    verify(entry['@context'] === 'https://schema.org', `${route} schema context`)
+    data.set(entry['@type'], entry)
+    graphCounts.set(entry['@type'], (graphCounts.get(entry['@type']) ?? 0) + 1)
+    if (entry['@type'] === 'FAQPage') faqs.push(...entry.mainEntity)
+  }
+
+  const agency = data.get('TravelAgency')
+  verify(agency?.name && agency.telephone && agency.address?.streetAddress && agency.geo?.latitude, `${route} local business data`)
+  verify($('footer').text().includes(agency?.name ?? 'invalid') && $('footer address, footer a').text().includes(agency?.address?.streetAddress ?? 'invalid') && $('footer a[href^="tel:"]').attr('href') === `tel:${agency?.telephone}`, `${route} visible business data`)
+
+  if (route === '/') verify(data.get('WebSite')?.url === `${origin}/`, `${route} WebSite data`)
+  else {
+    const crumbList = data.get('BreadcrumbList')?.itemListElement ?? []
+    const crumbNav = $('[aria-label="Breadcrumb"]')
+    verify(crumbList.length >= 2 && crumbList.at(-1)?.item === origin + route, `${route} breadcrumb list`)
+    verify(normalize(crumbNav.find('[aria-current="page"]').text()) === normalize($('h1').text()), `${route} visible breadcrumb`)
+  }
+
+  const isTour = route !== '/tour/' && route.startsWith('/tour/')
+  if (isTour) {
+    const trip = data.get('TouristTrip')
+    const summary = normalize($('.trip-summary').text())
+    const words = summary.split(/\s+/).length
+    verify(trip?.name === $('h1').text() && trip.description === summary, `${route} visible trip data`)
+    verify(words >= 40 && words <= 60, `${route} direct answer length (${words} words)`)
+    verify($('#overvieww a[href^="/tours/"]').length > 0, `${route} contextual planning guides`)
+  }
+  if (route.startsWith('/tour-type/')) verify(data.get('Service')?.name === $('h1').text(), `${route} service data`)
+  if (route.startsWith('/tours/')) {
+    const article = data.get('BlogPosting')
+    verify(article?.headline === $('h1').text() && article.author?.name && article.datePublished, `${route} article data`)
+    verify($('time').toArray().some(el => $(el).attr('datetime') === article?.datePublished), `${route} visible publication date`)
+    verify($('meta[property="article:published_time"]').attr('content') === article.datePublished, `${route} social publication date`)
+    if (article.dateModified) {
+      verify($('meta[property="article:modified_time"]').attr('content') === article.dateModified, `${route} social modification date`)
+    }
+  }
+  if (isTour || expectedFaqRoutes.has(route)) verify(faqs.length > 0, `${route} missing FAQ data`)
+  if (route === '/tours/pakistan-trekking-permit/') verify(data.has('HowTo'), `${route} missing how-to data`)
+  for (const question of faqs) {
+    const answer = normalize(load(question.acceptedAnswer.text).text())
+    verify(visible.includes(normalize(question.name)) && visible.includes(answer), `${route} FAQ content differs: ${question.name}`)
+  }
+  if (data.has('HowTo')) {
+    const steps = data.get('HowTo').step
+    verify(steps.length > 1 && steps.every(step => visible.includes(normalize(step.text))), `${route} visible how-to steps`)
+  }
+}
+
+for (const [route, $] of routes) {
+  const legacy = route === '/category/tours/'
+  const title = normalize($('head title').text())
+  const description = normalize($('meta[name="description"]').attr('content') ?? '')
+  const canonical = $('link[rel="canonical"]').attr('href')
+  const robotsMeta = ($('meta[name="robots"]').attr('content') ?? '').split(',').map(directive => directive.trim())
+  verify(title.length >= 50 && title.length <= 60 && !titles.has(title), `${route} unique 50–60 character title (${title.length})`)
+  verify(description.length >= 140 && description.length <= 160 && !descriptions.has(description), `${route} unique 140–160 character description (${description.length})`)
+  titles.add(title)
+  descriptions.add(description)
+  verify(canonical === origin + (legacy ? '/blogs/' : route), `${route} canonical`)
+  verify(robotsMeta.includes(legacy || staging ? 'noindex' : 'index') && robotsMeta.includes(staging ? 'nofollow' : 'follow'), `${route} robots meta`)
+  verify(indexedRoutes.has(route) === (!legacy && !staging), `${route} sitemap membership`)
+
+  const social = name => $(`meta[property="og:${name}"]`).attr('content')
+  const twitter = name => $(`meta[name="twitter:${name}"]`).attr('content')
+  verify(social('title') === title && social('description') === description && social('url') === canonical, `${route} Open Graph text`)
+  verify(social('image:width') === '1200' && social('image:height') === '630' && social('image:alt'), `${route} Open Graph image metadata`)
+  verify(twitter('title') === title && twitter('description') === description && twitter('card') === 'summary_large_image' && twitter('image') === social('image'), `${route} Twitter Card`)
+  if (social('image')) socialImages.add(new URL(social('image')).pathname.slice(1))
+
+  verify($('main').length === 1 && $('h1').length === 1, `${route} main and H1`)
+  const headings = $('main').find('h1, h2, h3, h4, h5, h6').toArray().map(el => Number(el.name.slice(1)))
+  verify(headings.every((level, index) => index === 0 || level <= headings[index - 1] + 1), `${route} heading hierarchy`)
+  verify(!$('img:not([width]), img:not([height]), img:not([alt])').length, `${route} image dimensions and alt`)
+  verify(!$('img:not([data-nimg])').length, `${route} Next.js images`)
+  verify(!$('img[alt=""]').toArray().some(el => !$(el).is('.backdrop, .brand img, .card-image img')), `${route} non-decorative image without alt`)
+  verify($('link[rel="preload"][as="image"]').length === 1, `${route} single image preload`)
+  verifySchema(route, $)
+  verify($('[id]').length === anchorsByRoute.get(route).size, `${route} duplicate anchor IDs`)
+
+  const links = new Set()
+  for (const el of $('a[href]').toArray()) {
+    const link = new URL($(el).attr('href'), origin + route)
+    if (!['http:', 'https:'].includes(link.protocol) || link.hostname.replace(/^www\./, '') !== new URL(origin).hostname) continue
+    const pathname = decodeURIComponent(link.pathname)
+    const destination = pathname.endsWith('/') ? pathname : `${pathname}/`
+    internalLinkCount++
+    if (routes.has(destination)) {
+      links.add(destination)
+      if (link.hash && !link.hash.startsWith('#:~:text=')) {
+        verify(anchorsByRoute.get(destination).has(decodeURIComponent(link.hash.slice(1))), `${route} links to missing section ${destination}${link.hash}`)
+      }
+    } else {
+      filesLinked.add(pathname)
+    }
+  }
+  linksByRoute.set(route, links)
+
+  if (route !== '/tour/' && route.startsWith('/tour/')) {
+    const tabs = $('.tour-tabs a').toArray().map(el => $(el).attr('href'))
+    const anchors = $('[id]').toArray().map(el => `#${$(el).attr('id')}`)
+    verify(tabs.includes('#inclusions') && tabs.includes('#tour-enquiry'), `${route} inclusions and enquiry links`)
+    verify(tabs.every(href => anchors.filter(anchor => anchor === href).length === 1), `${route} unique tour section targets`)
+    const planner = $('#tour-enquiry')
+    verify(planner.find('form').length === 1 && planner.find('select[name="tour"] option[selected]').text() === $('h1').text(), `${route} preselected enquiry tour`)
+  }
+}
+
+for (const filename of filesLinked) {
+  const destination = path.join(output, filename)
+  const info = await stat(destination).catch(() => null)
+  verify(info?.isFile(), `Missing internal link target ${filename}`)
+}
+
+for (const filename of socialImages) {
+  const image = await sharp(path.join(output, filename)).metadata()
+  verify(image.width === 1200 && image.height === 630, `${filename} actual social image size`)
+}
+
+for (const url of sitemapURLs) verify(url.startsWith(`${origin}/`) && routes.has(new URL(url).pathname), `${url} exported sitemap URL`)
+verify(indexedRoutes.size === sitemapURLs.length, 'Sitemap contains duplicate URLs')
+verify(staging ? sitemapIndex('loc').length === 0 : sitemapIndex('loc').toArray().some(el => sitemapIndex(el).text() === `${origin}/sitemap.xml`), 'Sitemap index entries')
+
+if (!staging) {
+  for (const crawler of ['*', 'GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended']) {
+    const directives = robots.split(/\r?\n\r?\n/).find(group => group.split(/\r?\n/).includes(`User-Agent: ${crawler}`))
+    verify(directives?.includes('Allow: /') && directives.includes('Disallow: /admin') && directives.includes('Disallow: /auth'), `${crawler} public and private robots paths`)
+  }
+  verify(robots.includes(`${origin}/sitemap_index.xml`), 'Robots sitemap reference')
+}
+
+const linksFromHome = new Map([['/', 0]])
+for (const [route, depth] of linksFromHome) {
+  if (depth === 3) continue
+  for (const destination of linksByRoute.get(route)) {
+    if (!linksFromHome.has(destination)) linksFromHome.set(destination, depth + 1)
+  }
+}
+for (const route of indexedRoutes) verify(linksFromHome.has(route), `${route} is more than three links from the homepage`)
+for (const match of llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)) verify(routes.has(new URL(match[1]).pathname), `${match[1]} from llms.txt`)
+
+const notFound = load(await read('404.html'))
+verify(notFound('meta[name="robots"]').toArray().some(el => notFound(el).attr('content').includes('noindex')), '404 noindex')
+verify(/RedirectMatch 301 [^\n]+ \/blogs\//.test(await read('.htaccess')), 'Legacy archive redirect included in export')
+
+if (failures.length) {
+  console.error(failures.map(message => `- ${message}`).join('\n'))
+  process.exitCode = 1
+} else {
+  console.log(`${routes.size} exported routes, ${indexedRoutes.size} sitemap URLs, ${socialImages.size} social images and ${linksFromHome.size} reachable pages passed.`)
+  console.log(`${internalLinkCount} internal link references passed, including section anchors.`)
+  console.log('Structured data:', Object.fromEntries(graphCounts))
+}

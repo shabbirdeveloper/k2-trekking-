@@ -3,15 +3,21 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
+    "predev": "npm run assets:search",
     "dev": "next dev",
+    "prebuild": "npm run assets:search",
     "build": "next build",
+    "assets:search": "node scripts/prepare-search-assets.mjs",
+    "verify:search": "node scripts/verify-search.mjs",
     "preview": "node scripts/serve.mjs",
     "import:wordpress": "node scripts/import-wordpress.mjs",
+    "pretypecheck": "npm run assets:search",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "5.3.1",
     "@fontsource/poppins": "5.3.1",
+    "html-react-parser": "6.1.12",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1"
@@ -22,6 +28,7 @@
     "@types/react-dom": "19.3.0",
     "cheerio": "1.2.0",
     "sanitize-html": "2.18.2",
+    "schema-dts": "2.1.0",
     "sharp": "0.35.6",
     "typescript": "5.9.3"
   },

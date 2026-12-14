@@ -1,14 +1,30 @@
 import type { MetadataRoute } from 'next'
-import { allPaths, guidesByPath, origin, toursByPath } from '../lib/site'
+import { allPaths, guides, guidesByPath, legacyGuideArchive, noIndex, origin, tours, toursByPath } from '../lib/site'
 
 export const dynamic = 'force-static'
 
+function latestDate(values: string[]) {
+  return values.map(Date.parse).filter(Number.isFinite).sort((left, right) => right - left)[0]
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return allPaths.map(path => {
-    const modified = (toursByPath.get(path) || guidesByPath.get(path))?.modified
+  if (noIndex) return []
+  const collectionDates: Record<string, number> = {
+    '/': Date.parse('2026-12-12'),
+    '/blogs/': latestDate(guides.map(guide => guide.modified || guide.date)),
+    '/tour/': latestDate(tours.map(tour => tour.modified)),
+    '/tour-type/trekking/': latestDate(tours.filter(tour => tour.category === 'Treks').map(tour => tour.modified)),
+    '/tour-type/expedition/': latestDate(tours.filter(tour => tour.category === 'Expeditions').map(tour => tour.modified)),
+    '/tour-type/tour/': latestDate(tours.filter(tour => tour.category === 'Tours').map(tour => tour.modified)),
+  }
+  return allPaths.filter(path => path !== legacyGuideArchive).map(path => {
+    const tour = toursByPath.get(path)
+    const guide = guidesByPath.get(path)
+    const modified = tour?.modified || guide?.modified || guide?.date
+    const timestamp = modified ? Date.parse(modified) : collectionDates[path]
     return {
       url: origin + path,
-      lastModified: modified && Number.isFinite(Date.parse(modified)) ? new Date(modified) : undefined,
+      lastModified: Number.isFinite(timestamp) ? new Date(timestamp) : undefined,
     }
   })
 }

@@ -1,0 +1,159 @@
+.panorama { margin-top: clamp(2rem,4vw,4rem); }
+.mountain-frame { height: clamp(26rem,36vw,33rem); }
+.mountain-view {
+  --pad: clamp(1.15rem,2.8vw,2.6rem);
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  border-radius: 1.4rem;
+  height: 100%;
+  color: #fff;
+  background: #1c3a57;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.mountain-window, .mountain-window::after {
+  position: absolute;
+  inset: 0;
+}
+.mountain-window {
+  container-type: size;
+  overflow: clip;
+  cursor: grab;
+  touch-action: pan-y pinch-zoom;
+}
+.mountain-window:active { cursor: grabbing; }
+.mountain-window::after {
+  content: "";
+  background: linear-gradient(0deg, #031928ed, #04162699 20%, transparent 55%),
+    radial-gradient(ellipse 30rem 9rem at top left, #06172dd9, transparent),
+    radial-gradient(ellipse at left bottom, #071f32a8, transparent 60%);
+}
+.mountain-strip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: clamp(915cqh, 435cqw, 1175cqh);
+  aspect-ratio: 8192 / 1408;
+  pointer-events: none;
+}
+.mountain-tile { position: absolute; inset-block: 0; width: 100%; height: 100%; }
+.wrap-horizon::before, .wrap-horizon::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  width: 100%;
+  background: url("/media/concordia-relief.webp") center / 100% 100%;
+}
+.wrap-horizon::before { right: calc(100% - 1px); }
+.wrap-horizon::after { left: calc(100% - 1px); }
+.mountain-pin {
+  position: absolute;
+  translate: -50% -100%;
+  font-size: clamp(.88rem,1.45vw,1.22rem);
+  font-weight: 650;
+  white-space: nowrap;
+  text-shadow: 0 1px 5px #071c32,0 0 10px #071c32;
+}
+.mountain-pin::before, .mountain-pin::after { content: ""; display: block; margin-inline: auto; }
+.mountain-pin::after { width: 2px; height: clamp(1.1rem,2.15vw,2.2rem); background: white; box-shadow: 0 0 5px #0d1e34aa; }
+.mountain-pin::before {
+  position: absolute;
+  inset: auto 0 -5px;
+  width: .68rem;
+  height: .68rem;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 3px #f48322, 0 0 15px 5px #ffa93c;
+}
+.mountain-place, .mountain-copy, .mountain-expand {
+  position: absolute;
+  text-shadow: 0 1px 5px #041528cc;
+  pointer-events: none;
+}
+.mountain-place {
+  top: calc(var(--pad)*.8);
+  left: var(--pad);
+  font-weight: 500;
+  font-size: clamp(.9rem,1.35vw,1.15rem);
+  display: flex;
+  gap: .55rem;
+  align-items: center;
+}
+.mountain-place svg { width: 1.2em; fill: currentColor; }
+.mountain-view button {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  padding: 0;
+  color: inherit;
+  font-weight: 600;
+  text-shadow: inherit;
+  pointer-events: auto;
+  border: 0;
+  background: none;
+}
+.mountain-view button:focus-visible { outline-color: #fff; }
+.mountain-view:has(.mountain-window:focus-visible) { outline: 3px solid var(--rust); outline-offset: 4px; }
+.mountain-window:focus-visible { outline: 0; }
+.mountain-view button svg { width: 1.55rem; fill: none; stroke: currentColor; stroke-width: 2; }
+.mountain-view .mountain-expand, .mountain-arrows button {
+  width: clamp(2.8rem,4.1vw,3.65rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #061a3099;
+  transition: background .2s;
+}
+.mountain-expand { top: calc(var(--pad)*.55); right: calc(var(--pad)*.65); }
+.mountain-copy { bottom: calc(var(--pad)*.65); left: var(--pad); right: var(--pad); }
+.mountain-copy h2 { letter-spacing: -.035em; font-weight: 750; }
+.mountain-copy p { margin: .2rem 0 .8rem; font-size: clamp(.94rem,1.35vw,1.18rem); }
+.mountain-tools, .mountain-places, .mountain-arrows { display: flex; align-items: center; }
+.mountain-tools { justify-content: space-between; }
+.mountain-places { gap: clamp(1.1rem,2.75vw,2.85rem); }
+.mountain-places button {
+  border-bottom: 3px solid transparent;
+  font-size: clamp(.9rem,1.38vw,1.15rem);
+  transition: border-color .2s;
+}
+.mountain-places button[aria-pressed=true], .mountain-places button:hover { border-color: var(--orange); }
+.mountain-arrows { gap: .9rem; }
+.mountain-arrows button { border: 2px solid #fff; background: #071b3029; }
+.mountain-arrows button:hover, .mountain-view .mountain-expand:hover { background: #061b32d6; }
+.mountain-credit { display: flex; gap: .5rem; justify-content: space-between; padding: .6rem .2rem 0; color: var(--muted); font-size: .74rem; }
+.mountain-credit a { text-decoration: underline; text-underline-offset: .17em; }
+.mountain-credit span:last-child { font-variant-numeric: tabular-nums; }
+.mountain-dialog {
+  position: fixed;
+  inset: 0;
+  max-height: none;
+  max-width: none;
+  width: 100%;
+  height: 100dvh;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: #142d43;
+}
+.mountain-dialog .mountain-view { border-radius: 0; }
+.mountain-dialog .mountain-window { touch-action: none; }
+html:has(.mountain-dialog[open]) { overflow: hidden; }
+@media (max-width: 640px) {
+  .mountain-frame { height: 26rem; }
+  .mountain-copy h2 { font-size: clamp(1.37rem,6.8vw,1.85rem); }
+  .mountain-copy p { font-size: .82rem; margin: .35rem 0 .4rem; }
+  .mountain-places { width: 100%; gap: .48rem; justify-content: space-between; }
+  .mountain-places button { font-size: clamp(.73rem,3.3vw,.92rem); }
+  .mountain-arrows { position: absolute; right: 0; bottom: calc(100% + .75rem); gap: .6rem; }
+  .mountain-arrows button { border-width: 1px; background: #061d32aa; }
+  .mountain-window::after {
+    background: linear-gradient(0deg,#031928f5,#04162699 31%,transparent 56%),
+      linear-gradient(180deg,#06172dbd, transparent 22%);
+  }
+  .mountain-view { border-radius: 1.1rem; }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .mountain-dialog .mountain-copy p { display: none; }
+  .mountain-dialog .mountain-copy h2 { font-size: 1.45rem; }
+  .mountain-dialog .mountain-strip { width: clamp(915cqh, 325cqw, 1050cqh); }
+}

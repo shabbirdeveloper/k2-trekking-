@@ -5,3 +5,5 @@ next-env.d.ts
 *.tsbuildinfo
 .env*
 *.log
+content/generated-image-sizes.json
+public/social/

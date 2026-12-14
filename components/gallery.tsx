@@ -1,7 +1,9 @@
 'use client'
 
 import { useRef, useState } from 'react'
+import { photoDescription } from '../lib/images'
 import type { Photo } from '../lib/site'
+import { PhotoImage } from './ui'
 
 export function Gallery({ photos }: { photos: Photo[] }) {
   const [index, setIndex] = useState(0)
@@ -13,14 +15,15 @@ export function Gallery({ photos }: { photos: Photo[] }) {
   return (
     <>
       <div className="gallery-grid">
-        {photos.map(({ src, alt }, i) => (
-          <button type="button" className="gallery-tile" key={src} aria-label={`Open photo ${i + 1}`} onClick={() => {
+        {photos.map(({ src, alt }, i) => {
+          const description = photoDescription(src, alt)
+          return <button type="button" className="gallery-tile" key={src} aria-label={description ? `Open photo: ${description}` : `Open photo ${i + 1}`} onClick={() => {
             setIndex(i)
             dialog.current?.showModal()
           }}>
-            <img src={src} alt={alt} loading="lazy" decoding="async" />
+            <PhotoImage src={src} alt={description} />
           </button>
-        ))}
+        })}
       </div>
       <dialog ref={dialog} className="lightbox" aria-label="Expedition photos" onKeyDown={event => {
         if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
@@ -34,7 +37,7 @@ export function Gallery({ photos }: { photos: Photo[] }) {
           <button type="button" onClick={() => move(1)} aria-label="Next photo">→</button>
           <button type="button" onClick={() => dialog.current?.close()} aria-label="Close gallery">×</button>
         </div>
-        <img src={active.src} alt={active.alt} />
+        <PhotoImage src={active.src} alt={photoDescription(active.src, active.alt)} />
       </dialog>
     </>
   )

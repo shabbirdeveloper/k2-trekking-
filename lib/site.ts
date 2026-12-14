@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import imported from '../content/site.json'
-import { brand, email, hero, location, maps, telephone } from './contact'
+import searchMetadata from '../content/search-metadata.json'
+import { brand, hero } from './contact'
 
 export type Photo = { src: string; alt: string }
 export type FAQ = { question: string; answer: string }
@@ -42,7 +43,19 @@ export const origin = 'https://k2trekkingandexpedition.com'
 export const noIndex = process.env.K2_NOINDEX === '1'
 export { hero }
 export const tours: Tour[] = site.tours
-export const guides: Guide[] = site.guides
+type SearchCopy = { title?: string; description?: string; heading?: string; modified?: string }
+const metadataByPath: Readonly<Partial<Record<string, SearchCopy>>> = searchMetadata
+export const guides: Guide[] = site.guides.map(guide => {
+  const copy = metadataByPath[guide.path]
+  return {
+    ...guide,
+    title: copy?.heading ?? guide.title,
+    description: copy?.description ?? guide.description,
+    modified: copy?.modified && Date.parse(copy.modified) > Date.parse(guide.modified || guide.date)
+      ? copy.modified
+      : guide.modified,
+  }
+})
 export const toursByPath = new Map(tours.map(tour => [tour.path, tour]))
 export const guidesByPath = new Map(guides.map(guide => [guide.path, guide]))
 export const featured = site.homepage.featured.flatMap(path => {
@@ -65,65 +78,31 @@ export const archivedPaths = [
   ...new Set([...site.archivePaths, '/tour-type/trekking/', '/tour-type/expedition/', '/tour-type/tour/', '/category/tours/']),
 ]
 export const allPaths = ['/', ...new Set([...corePaths, ...archivedPaths, ...toursByPath.keys(), ...guidesByPath.keys()])]
+export const legacyGuideArchive = '/category/tours/'
 
-export function meta(path: string, title: string, description: string, image = hero): Metadata {
+export function meta(path: string, fallbackTitle: string, fallbackDescription: string, image = hero): Metadata {
+  const { title = fallbackTitle, description = fallbackDescription } = metadataByPath[path] ?? {}
+  const legacy = path === legacyGuideArchive
+  const canonical = new URL(legacy ? '/blogs/' : path, origin)
+  const guide = guidesByPath.get(path)
+  const shareImage = {
+    url: new URL(`/social/${image.split('/').pop()?.replace(/\.webp$/, '.jpg')}`, origin),
+    width: 1200,
+    height: 630,
+    alt: image === hero ? 'Karakoram mountains in Pakistan' : title,
+  }
   return {
     title, description,
-    alternates: { canonical: new URL(path, origin) },
-    robots: noIndex ? { index: false, follow: false } : { index: true, follow: true },
-    openGraph: { title, description, siteName: brand, url: new URL(path, origin), images: [image], locale: 'en_US' },
-    twitter: { card: 'summary_large_image', title, description, images: [image] },
-  }
-}
-
-export const organization = {
-  '@context': 'https://schema.org',
-  '@type': 'TravelAgency',
-  '@id': origin + '/#organization',
-  name: brand,
-  alternateName: 'K2 Trekking and Expedition',
-  url: origin + '/',
-  telephone,
-  email,
-  logo: site.logo ? origin + site.logo : undefined,
-  image: origin + hero,
-  hasMap: maps,
-  address: {
-    '@type': 'PostalAddress',
-    streetAddress: 'Shop No. 3, Thasang Market, Hussaini Chowk',
-    addressLocality: 'Skardu',
-    postalCode: '16100',
-    addressRegion: 'Gilgit-Baltistan',
-    addressCountry: 'PK',
-  },
-  description: site.homepage.description,
-}
-
-export const tourSnippet = (tour: Tour) => ({
-  '@context': 'https://schema.org',
-  '@type': 'TouristTrip',
-  '@id': origin + tour.path + '#trip',
-  name: tour.title,
-  url: origin + tour.path,
-  mainEntityOfPage: origin + tour.path,
-  description: tour.description,
-  image: origin + (tour.image || hero),
-  provider: { '@id': organization['@id'] },
-  touristType: tour.category,
-})
-
-export function faqSnippet(items: FAQ[]) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: items.map(({ question, answer }) => ({
-      '@type': 'Question', name: question,
-      acceptedAnswer: { '@type': 'Answer', text: answer },
-    })),
+    alternates: { canonical: canonical.href },
+    robots: { index: !noIndex && !legacy, follow: !noIndex },
+    openGraph: {
+      title, description, siteName: brand, url: canonical, images: [shareImage], locale: 'en_US',
+      ...(guide ? { type: 'article', publishedTime: guide.date || undefined, modifiedTime: guide.modified || undefined } : { type: 'website' }),
+    },
+    twitter: { card: 'summary_large_image', title, description, images: [shareImage] },
   }
 }
 
 export const formatDate = (value: string) => value && Number.isFinite(Date.parse(value))
   ? new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(value))
   : ''
-export const office = { location, telephone, email }

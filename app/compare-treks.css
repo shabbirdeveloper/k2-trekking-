@@ -1,0 +1,114 @@
+.trip-compare {
+  --head-height: clamp(3rem, 4.4vw, 3.85rem);
+  --cell-pad: clamp(.9rem, 2.1vw, 1.9rem);
+  margin-top: clamp(1.5rem, 3vw, 2.7rem);
+  position: relative;
+}
+.trip-compare summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--head-height);
+  list-style: none;
+}
+.trip-compare summary::-webkit-details-marker { display: none; }
+.trip-compare h2 { font-weight: 740; letter-spacing: -.04em; }
+.trip-compare svg { stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; }
+.trip-compare summary svg { width: 44px; padding: 10px; color: var(--rust); transition: transform .22s; }
+.trip-compare[open] summary svg { transform: rotate(45deg); }
+#compare {
+  margin-top: 1rem;
+  scroll-margin-top: calc(2rem + var(--head-height));
+}
+.trip-compare .compare-add {
+  position: absolute;
+  right: 3.7rem;
+  top: 0;
+  min-height: var(--head-height);
+  font-size: clamp(.95rem,1.35vw,1.17rem);
+}
+.compare-add > span { font-weight: 400; font-size: 1.35em; }
+.compare-scroll {
+  border-radius: 1.05rem;
+  border: 1px solid var(--line);
+  background: var(--white);
+  overflow-x: auto;
+}
+.trip-compare table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  color: var(--navy);
+  font-size: clamp(.93rem, 1.3vw, 1.13rem);
+  line-height: 1.5;
+}
+.trip-compare th, .trip-compare td {
+  padding: .58rem var(--cell-pad);
+  text-align: left;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.trip-compare th:first-child { width: 21%; }
+.trip-compare .three-trips th:first-child { width: 17%; }
+.trip-compare tr > * + * { border-left: 1px solid var(--line); }
+.trip-compare tbody tr { border-top: 1px solid var(--line); }
+.trip-compare thead th { font-weight: 700; padding-block: .5rem; font-size: 1.05em; }
+.trip-compare label {
+  display: flex;
+  position: relative;
+  gap: .6rem;
+  align-items: center;
+  min-height: 44px;
+}
+.trip-compare label svg { width: 1.05em; flex: none; }
+.trip-compare select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  font: 400 1rem var(--body);
+}
+.trip-compare label:hover { color: var(--rust); }
+.trip-compare label:focus-within { outline: 2px solid var(--rust); outline-offset: 3px; border-radius: 3px; }
+.trip-compare tbody tr:last-child td { padding-block: .33rem; }
+.trip-compare td a { font-size: inherit; min-height: 44px; }
+.trip-compare p { margin: .65rem .15rem 0; color: var(--muted); font-size: .8rem; }
+.trip-count a { margin-left: auto; }
+@media (max-width: 920px) {
+  .trip-compare { --cell-pad: .9rem; }
+  .trip-compare .three-trips th:first-child { width: 19%; }
+}
+@media (max-width: 700px) {
+  .trip-compare { --cell-pad: .7rem; }
+  .trip-compare h2 { font-size: clamp(1.45rem, 5vw, 1.9rem); }
+  .trip-compare .compare-add {
+    position: static;
+    min-height: 44px;
+    margin: 0 0 .4rem;
+    font-size: .93rem;
+  }
+  #compare { margin-top: 0; }
+  .trip-compare table { font-size: .86rem; }
+  .trip-compare tr { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .trip-compare .three-trips tr { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .trip-compare .three-trips {
+    --cell-pad: clamp(.34rem, 1.4vw, .75rem);
+    min-width: 19.4rem;
+    font-size: clamp(.76rem, 2.7vw, .86rem);
+  }
+  .trip-compare .three-trips label { flex-direction: column; align-items: start; }
+  .trip-compare th:first-child, .trip-compare .three-trips th:first-child { width: 100%; grid-column: 1 / -1; }
+  .trip-compare thead th:first-child, .trip-compare tbody tr:last-child th { display: none; }
+  .trip-compare tbody th {
+    font-size: .75rem;
+    color: var(--muted);
+    background: #f3eee5;
+    padding-block: .28rem;
+  }
+  .trip-compare tr > :nth-child(2) { border-left: 0; }
+  .trip-compare label { height: 100%; gap: .25rem; justify-content: space-between; }
+  .trip-compare td { display: flex; align-items: center; }
+  .trip-count a { margin: 0; min-height: 40px; }
+}
