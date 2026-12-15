@@ -60,6 +60,7 @@ const indexedRoutes = new Set(sitemapURLs.map(url => new URL(url).pathname))
 const titles = new Set()
 const descriptions = new Set()
 const socialImages = new Set()
+const pageImages = new Set()
 const graphCounts = new Map()
 const expectedFaqRoutes = new Set(['/', '/tours/pakistan-trekking-permit/', '/tours/trango-towers-tour/', '/tours/k2-base-camp-trek-cost/', '/tours/is-pakistan-safe-for-tourists/'])
 const linksByRoute = new Map()
@@ -198,6 +199,15 @@ for (const [route, $] of routes) {
   verify(headings.every((level, index) => index === 0 || level <= headings[index - 1] + 1), `${route} heading hierarchy`)
   verify(!$('img:not([width]), img:not([height]), img:not([alt])').length, `${route} image dimensions and alt`)
   verify(!$('img:not([data-nimg])').length, `${route} Next.js images`)
+  for (const el of $('img').toArray()) {
+    const src = $(el).attr('src')
+    if (!src) {
+      verify(false, `${route} missing image source`)
+      continue
+    }
+    const image = new URL(src, origin + route)
+    if (image.origin === origin) pageImages.add(decodeURIComponent(image.pathname.slice(1)))
+  }
   verify(!$('img[alt=""]').toArray().some(el => !$(el).is('.backdrop, .brand img, .card-image img')), `${route} non-decorative image without alt`)
   verify($('link[rel="preload"][as="image"]').length === 1, `${route} single image preload`)
   verifySchema(route, $)
@@ -205,13 +215,18 @@ for (const [route, $] of routes) {
 
   const links = new Set()
   for (const el of $('a[href]').toArray()) {
-    const link = new URL($(el).attr('href'), origin + route)
+    const href = $(el).attr('href').trim()
+    const link = new URL(href, origin + route)
     if (!['http:', 'https:'].includes(link.protocol) || link.hostname.replace(/^www\./, '') !== domain) continue
     verify(link.origin === origin, `${route} non-canonical internal link ${link.href}`)
     const pathname = decodeURIComponent(link.pathname)
     const destination = pathname.endsWith('/') ? pathname : `${pathname}/`
     internalLinkCount++
     if (routes.has(destination)) {
+      const canonicalPath = destination === '/category/tours/' ? '/blogs/' : destination
+      if (!href.startsWith('#')) {
+        verify(pathname === canonicalPath, `${route} links through a redirect at ${pathname}. Use ${canonicalPath}`)
+      }
       links.add(destination)
       if (link.hash && !link.hash.startsWith('#:~:text=')) {
         verify(anchorsByRoute.get(destination).has(decodeURIComponent(link.hash.slice(1))), `${route} links to missing section ${destination}${link.hash}`)
@@ -242,6 +257,13 @@ for (const filename of filesLinked) {
   const destination = path.join(output, filename)
   const info = await stat(destination).catch(() => null)
   verify(info?.isFile(), `Missing internal link target ${filename}`)
+}
+
+const checkedImages = new Set([...pageImages, ...socialImages])
+for (const filename of checkedImages) {
+  const info = await stat(path.join(output, filename)).catch(() => null)
+  verify(info?.isFile(), `Missing exported image ${filename}`)
+  if (info) verify(info.size < 1_000_000, `${filename} weighs ${info.size} bytes. Keep images below 1 MB.`)
 }
 
 for (const filename of socialImages) {
@@ -287,5 +309,6 @@ if (failures.length) {
 } else {
   console.log(`${routes.size} exported routes, ${indexedRoutes.size} sitemap URLs, ${socialImages.size} social images and ${linksFromHome.size} reachable pages passed.`)
   console.log(`${internalLinkCount} internal link references passed, including section anchors.`)
+  console.log(`${checkedImages.size} unique page and social images passed the 1 MB size check.`)
   console.log('Structured data:', Object.fromEntries(graphCounts))
 }
