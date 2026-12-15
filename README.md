@@ -26,6 +26,7 @@ The contents of `out/` form the deployable site. The preview server binds to loo
 - `public/media/` contains the original imagery resized to WebP, including the brand and affiliation marks. The REGO logo links to the partner website.
 - The trip planner prepares an enquiry with the selected package, travel month and contact details. Visitors choose WhatsApp or their email app to send the draft to the Skardu office. Existing bookings, submissions, comments and subscriber records require a separate data migration if needed.
 - Set `confirmedPerPerson` only after the operator confirms a standard USD price. Store that rate in `price` using the format `US$2,200`. The catalogue, sample departure table and structured offer share that price. Yearless dates are examples. Only the separate confirmed departure feed can establish current seats.
+- For seasonal prices, set only `confirmedSeasonalRates`. Put the season in each departure's `start` field and its USD rate in `price`. Use the range (e.g. `US$1,150–1,300`) for the tour price and planning summary. The offer derives its bounds from the seasonal rows. The trip finder uses the lowest rate.
 
 ## Homepage trip planning
 

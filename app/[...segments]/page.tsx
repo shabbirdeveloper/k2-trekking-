@@ -103,18 +103,19 @@ function TourPage({ tour }: { tour: Tour }) {
 
           <section id="departure">
             <h2>Departures and costs</h2>
-            {packageData && <p className="standard-rate">The standard rate is <strong>{tour.price} per person</strong>.</p>}
+            {tour.confirmedPerPerson && <p className="standard-rate">The standard rate is <strong>{tour.price} per person</strong>.</p>}
+            {tour.confirmedSeasonalRates && <p className="standard-rate">Rates range from <strong>{tour.price}</strong> depending on your travel dates.</p>}
             {planning?.scheduleNote && <p className="section-note">{planning.scheduleNote}</p>}
             {tour.departures.length > 0 ? <>
-              <p className="section-note">These are sample dates. Ask our Skardu team to confirm the year, available places and a written quote for your group.</p>
+              <p className="section-note">{tour.confirmedSeasonalRates ? 'Ask our Skardu team to confirm the dates, available places and a written quote for your group.' : 'These are sample dates. Ask our Skardu team to confirm the year, available places and a written quote for your group.'}</p>
               <div className="table-frame">
                 <table className="departure-table">
-                  <caption className="sr-only">Sample departure dates and {packageData ? 'standard per-person' : 'indicative'} prices in US dollars</caption>
-                  <thead><tr><th scope="col">Start</th><th scope="col">End</th><th scope="col">Price (USD)</th><th scope="col">Availability</th><th scope="col"><span className="sr-only">Enquire</span></th></tr></thead>
+                  <caption className="sr-only">{tour.confirmedSeasonalRates ? 'Seasonal rates in US dollars' : `Sample departure dates and ${tour.confirmedPerPerson ? 'standard per-person' : 'indicative'} prices in US dollars`}</caption>
+                  <thead><tr>{tour.confirmedSeasonalRates ? <th scope="col">Season</th> : <><th scope="col">Start</th><th scope="col">End</th></>}<th scope="col">Price (USD)</th><th scope="col">Availability</th><th scope="col"><span className="sr-only">Enquire</span></th></tr></thead>
                   <tbody>{tour.departures.map((row, i) => <tr key={`${row.start}-${i}`}>
-                    <td data-label="Start">{row.start}</td>
-                    <td data-label="End">{row.end || 'On request'}</td>
-                    <td data-label="Price (USD)">{packageData ? tour.price : row.price}</td>
+                    <td data-label={tour.confirmedSeasonalRates ? 'Season' : 'Start'}>{row.start}</td>
+                    {!tour.confirmedSeasonalRates && <td data-label="End">{row.end || 'On request'}</td>}
+                    <td data-label="Price (USD)">{tour.confirmedPerPerson ? tour.price : row.price}</td>
                     <td data-label="Availability">On request</td>
                     <td><a className="text-link" href={waMessage(`Hello, could you confirm the year, price and availability for ${tour.title}, departing ${row.start}?`)} target="_blank" rel="noreferrer">Enquire <Arrow /></a></td>
                   </tr>)}</tbody>

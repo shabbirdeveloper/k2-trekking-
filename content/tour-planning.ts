@@ -42,7 +42,7 @@ const planning: Readonly<Partial<Record<string, TourPlanning>>> = {
     ],
   },
   'hunza-valley': {
-    summary: 'The Hunza Valley tour is a six-day road trip from Islamabad with overnight stops in Naran or Chilas along the way. The itinerary includes time in Hunza to see its historic forts and visit Attabad Lake and the Passu area. Ask the team which stops and overnight locations suit your travel dates.',
+    summary: 'The six-day Hunza Valley tour costs US$1,150–1,300 depending on your travel dates. The road trip starts and ends in Islamabad, with an overnight stop in Naran or Chilas in each direction. In Hunza, you can explore historic forts, visit Attabad Lake and see the mountains around Passu.',
     guides: ['/tours/hunza-valley-tour/', '/tours/hunza-valley-tour-blog/', '/tours/best-time-to-visit-pakistan/'],
     faq: [
       { question: 'Where does the six-day Hunza Valley tour start and finish?', answer: 'It starts and finishes in Islamabad. The driving itinerary uses an overnight stop in Naran or Chilas in each direction.' },

@@ -86,15 +86,21 @@ export function tourSnippet(tour: Tour, description = tour.description): WithCon
     image: origin + (tour.cover || tour.image || hero),
     provider: { '@id': organizationId },
     touristType: tour.category,
-    offers: tour.confirmedPerPerson ? { '@id': `${url}#offer` } : undefined,
+    offers: tour.confirmedPerPerson || tour.confirmedSeasonalRates ? { '@id': `${url}#offer` } : undefined,
   }
 }
 
 export function packageSnippet(tour: Tour, description = tour.description): WithContext<Product> | undefined {
-  if (!tour.confirmedPerPerson) return
+  if (!tour.confirmedPerPerson && !tour.confirmedSeasonalRates) return
   const url = origin + tour.path
-  const price = Number(tour.price.replace(/^US\$/, '').replaceAll(',', ''))
-  if (!Number.isFinite(price) || price <= 0) throw new Error(`Invalid confirmed USD rate for ${tour.path}`)
+  const rates = (tour.confirmedSeasonalRates ? tour.departures : [tour]).map(({ price }) => {
+    const amount = Number(price.replace(/^US\$/, '').replaceAll(',', ''))
+    if (!Number.isFinite(amount) || amount <= 0) throw new Error(`Invalid confirmed USD rate for ${tour.path}`)
+    return amount
+  })
+  if (!rates.length || (tour.confirmedPerPerson && tour.confirmedSeasonalRates)) {
+    throw new Error(`Inconsistent pricing for ${tour.path}`)
+  }
   return {
     '@context': context,
     '@type': 'Product',
@@ -105,13 +111,21 @@ export function packageSnippet(tour: Tour, description = tour.description): With
     image: origin + (tour.cover || tour.image || hero),
     brand: { '@type': 'Brand', name: brand },
     offers: {
-      '@type': 'Offer',
       '@id': `${url}#offer`,
       url: `${url}#departure`,
       seller: { '@id': organizationId },
       priceCurrency: 'USD',
-      price,
-      description: 'Standard rate per person',
+      ...(tour.confirmedSeasonalRates ? {
+        '@type': 'AggregateOffer' as const,
+        lowPrice: Math.min(...rates),
+        highPrice: Math.max(...rates),
+        offerCount: rates.length,
+        description: 'Rates vary by travel season.',
+      } : {
+        '@type': 'Offer' as const,
+        price: rates[0],
+        description: 'Standard rate per person',
+      }),
     },
   }
 }

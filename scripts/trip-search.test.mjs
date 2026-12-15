@@ -35,6 +35,13 @@ test('preferences combine and respect upper limits for prices and day ranges', (
   assert.equal(matches(range, { budget: '4249' }), false)
 })
 
+test('Hunza appears when the budget reaches the lowest seasonal rate', () => {
+  const hunza = trips.find(t => t.path === '/tour/hunza-valley/')
+  assert.equal(matches(hunza, { budget: '1149' }), false)
+  assert.equal(matches(hunza, { budget: '1150' }), true)
+  assert.equal(matches(hunza, { budget: '1500', duration: '5' }), false)
+})
+
 test('yearless itineraries supply seasonal context only', () => {
   assert.equal(departureMonths(k2.departures), 'June to September')
   assert.deepEqual(confirmedDates(k2.departures, '2026-12-14', path), [])

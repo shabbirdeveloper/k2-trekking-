@@ -29,7 +29,7 @@ export function tripFacts(tour: Pick<CardTour, 'duration' | 'price'>) {
     ? tour.duration.replace(/days?$/i, unit => unit.toLowerCase())
     : `${tour.duration} days`)
   const price = tour.price.replace(/\s*(?:(?:US)?\$|USD)\s*/gi, '').trim()
-  return { duration, price: /^\d[\d,.\s]*$/.test(price) ? `US$ ${price}` : price }
+  return { duration, price: /^\d[\d,.\s]*(?:–\d[\d,.]*)?$/.test(price) ? `US$ ${price}` : price }
 }
 
 export function TourCard({ tour, priority = false, level, children }: {

@@ -16,6 +16,7 @@ export type Tour = {
   category: string
   price: string
   confirmedPerPerson?: boolean
+  confirmedSeasonalRates?: boolean
   duration: string
   gallery: Photo[]
   overview: string

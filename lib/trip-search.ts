@@ -79,7 +79,8 @@ export type Preferences = { budget: string; duration: string; difficulty: string
 type Match = { price: string; duration: string; level?: string }
 
 export function matches(trip: Match, filters: Preferences) {
-  const price = Number(trip.price.replace(/\s|USD|US\$|\$|,/gi, ''))
+  // A seasonal tour qualifies if at least one published rate fits the budget.
+  const price = Number(trip.price.split('–')[0].replace(/\s|USD|US\$|\$|,/gi, ''))
   const days = Math.max(...(trip.duration.match(/\d+/g) ?? []).map(Number))
   return (!filters.budget || (price > 0 && price <= Number(filters.budget)))
     && (!filters.duration || (days > 0 && days <= Number(filters.duration)))

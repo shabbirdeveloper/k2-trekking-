@@ -35,7 +35,9 @@ const baseCampGuide = '/tours/k2-base-camp-trek-cost/'
 const baseCampPrice = 'US$2,200'
 const baseCampRate = `${baseCampPrice} per person`
 const source = JSON.parse(await readFile('content/site.json', 'utf8'))
-const confirmed = new Map(source.tours.filter(tour => tour.confirmedPerPerson).map(tour => [tour.path, tour.price]))
+const confirmed = new Map(source.tours.filter(tour => tour.confirmedPerPerson || tour.confirmedSeasonalRates).map(tour => [tour.path, tour]))
+const hunza = '/tour/hunza-valley/'
+verify(confirmed.get(hunza)?.confirmedSeasonalRates && confirmed.get(hunza).price === 'US$1,150–1,300', 'Hunza seasonal range')
 const deployment = JSON.parse(await readFile('vercel.json', 'utf8'))
 for (const oldPath of ['/category/tours', '/category/tours/']) {
   verify(deployment.redirects.some(r => r.source === oldPath && r.destination === '/blogs/' && r.statusCode === 301),
@@ -112,18 +114,33 @@ function verifySchema(route, $) {
     verify(trip?.name === $('h1').text() && trip.description === summary, `${route} visible trip data`)
     verify(words >= 40 && words <= 60, `${route} direct answer length (${words} words)`)
     verify($('#overvieww a[href^="/tours/"]').length > 0, `${route} contextual planning guides`)
-    const rate = confirmed.get(route)
-    if (rate) {
+    const tour = confirmed.get(route)
+    if (tour) {
+      const rate = tour.price
       const product = data.get('Product')
       const offer = product?.offers
-      const formatted = 'US$' + offer?.price?.toLocaleString('en-US')
       verify(product?.name === trip?.name && product?.description === summary && product?.url === origin + route, `${route} visible package details`)
       verify(product?.brand?.['@type'] === 'Brand' && product.brand.name === agency?.name, `${route} tour brand`)
-      verify(offer?.['@type'] === 'Offer' && offer['@id'] === trip?.offers?.['@id'] && offer.priceCurrency === 'USD' &&
+      verify(offer?.['@id'] && offer['@id'] === trip?.offers?.['@id'] && offer.priceCurrency === 'USD' &&
         offer.seller?.['@id'] === agency?.['@id'] && offer.url === origin + route + '#departure' && !offer.availability, `${route} offer details`)
-      verify(rate === formatted && $('#departure .standard-rate').text().includes(`${rate} per person`), `${route} visible standard rate`)
       const rows = $('#departure td[data-label="Price (USD)"]').toArray()
-      verify(rows.length && rows.every(td => $(td).text() === rate), `${route} sample rates`)
+      if (tour.confirmedSeasonalRates) {
+        const prices = rows.map(td => Number($(td).text().replace(/^US\$/, '').replaceAll(',', '')))
+        const low = Math.min(...prices)
+        const high = Math.max(...prices)
+        verify(offer?.['@type'] === 'AggregateOffer' && offer.lowPrice === low && offer.highPrice === high &&
+          offer.offerCount === rows.length && !('price' in offer), `${route} seasonal offer`)
+        verify(rate === 'US$' + low.toLocaleString('en-US') + '–' + high.toLocaleString('en-US') &&
+          $('#departure .standard-rate').text().includes(rate) && summary.includes(rate), `${route} seasonal rates visible`)
+        verify(rows.length === tour.departures.length && rows.every((td, i) =>
+          $(td).text() === tour.departures[i].price && $(td).siblings('[data-label="Season"]').text() === tour.departures[i].start
+        ), `${route} prices for each season`)
+        verify(home(`.tour-card:has(a[href="${route}"]) .price`).first().text().replace(/\s/g, '') === rate, `${route} homepage range`)
+      } else {
+        verify(offer?.['@type'] === 'Offer' && rate === 'US$' + offer.price?.toLocaleString('en-US') &&
+          $('#departure .standard-rate').text().includes(`${rate} per person`), `${route} visible standard rate`)
+        verify(rows.length && rows.every(td => $(td).text() === rate), `${route} sample rates`)
+      }
       const catalogue = routes.get('/tour/')
       verify(catalogue(`.destination-card[href="${route}"] strong`).text().replace(/\s/g, '').includes(rate), `${route} catalogue price`)
     }
