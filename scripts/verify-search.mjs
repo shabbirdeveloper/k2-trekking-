@@ -117,6 +117,7 @@ function verifySchema(route, $) {
       const offer = product?.offers
       const formatted = 'US$' + offer?.price?.toLocaleString('en-US')
       verify(product?.name === trip?.name && product?.description === summary && product?.url === origin + route, `${route} visible package details`)
+      verify(product?.brand?.['@type'] === 'Brand' && product.brand.name === agency?.name, `${route} tour brand`)
       verify(offer?.['@type'] === 'Offer' && offer['@id'] === trip?.offers?.['@id'] && offer.priceCurrency === 'USD' &&
         offer.seller?.['@id'] === agency?.['@id'] && offer.url === origin + route + '#departure' && !offer.availability, `${route} offer details`)
       verify(rate === formatted && $('#departure .standard-rate').text().includes(`${rate} per person`), `${route} visible standard rate`)

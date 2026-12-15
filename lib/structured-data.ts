@@ -103,7 +103,7 @@ export function packageSnippet(tour: Tour, description = tour.description): With
     url,
     description,
     image: origin + (tour.cover || tour.image || hero),
-    brand: { '@id': organizationId },
+    brand: { '@type': 'Brand', name: brand },
     offers: {
       '@type': 'Offer',
       '@id': `${url}#offer`,
