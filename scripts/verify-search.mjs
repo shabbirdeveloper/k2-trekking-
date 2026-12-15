@@ -96,6 +96,15 @@ function verifySchema(route, $) {
     verify($('#overvieww a[href^="/tours/"]').length > 0, `${route} contextual planning guides`)
   }
   if (route.startsWith('/tour-type/')) verify(data.get('Service')?.name === $('h1').text(), `${route} service data`)
+  if (route === '/tour/' || route.startsWith('/tour-type/')) {
+    const list = data.get('ItemList')
+    const cards = $('.destination-grid a.destination-card').toArray()
+    verify(cards.length > 0 && list?.numberOfItems === cards.length && list.itemListElement.length === cards.length &&
+      cards.every((card, index) => {
+        const entry = list.itemListElement[index]
+        return entry.position === index + 1 && entry.name === $(card).find('h3').text() && entry.url === origin + $(card).attr('href')
+      }), `${route} ItemList must match the visible trips in order`)
+  }
   if (route.startsWith('/tours/')) {
     const article = data.get('BlogPosting')
     verify(article?.headline === $('h1').text() && article.author?.name && article.datePublished, `${route} article data`)

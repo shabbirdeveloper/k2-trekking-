@@ -1,4 +1,4 @@
-import type { BlogPosting, BreadcrumbList, FAQPage, HowTo, Service, TouristTrip, TravelAgency, WebSite, WithContext } from 'schema-dts'
+import type { BlogPosting, BreadcrumbList, FAQPage, HowTo, ItemList, Service, TouristTrip, TravelAgency, WebSite, WithContext } from 'schema-dts'
 import { brand, email, hero, maps, office, telephone } from './contact'
 import { origin, site, type FAQ, type Guide, type Tour } from './site'
 
@@ -37,6 +37,21 @@ export const website: WithContext<WebSite> = {
   url: `${origin}/`,
   inLanguage: 'en',
   publisher: { '@id': organizationId },
+}
+
+export function tourListSnippet(title: string, trips: readonly { path: string; label: string }[]): WithContext<ItemList> {
+  return {
+    '@context': context,
+    '@type': 'ItemList',
+    name: title,
+    numberOfItems: trips.length,
+    itemListElement: trips.map((trip, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: trip.label,
+      url: origin + trip.path,
+    })),
+  }
 }
 
 export function tourSnippet(tour: Tour, description = tour.description): WithContext<TouristTrip> {

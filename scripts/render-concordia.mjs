@@ -117,4 +117,6 @@ for (let col = 0; col < width; col++) {
     rgb(col,row,mix(r,255,mist),mix(g,205+12*west,mist),mix(b,172+30*(1-west),mist))
   }
 }
-await sharp(pixels,{raw:{width,height,channels:3}}).webp({quality:80}).toFile('public/media/concordia-relief.webp')
+await sharp(pixels, { raw: { width, height, channels: 3 } })
+  .webp({ quality: 74, effort: 6 })
+  .toFile('public/media/concordia-relief.webp')

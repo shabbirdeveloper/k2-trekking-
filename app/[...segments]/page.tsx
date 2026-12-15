@@ -11,7 +11,7 @@ import { Catalogue } from '../../components/catalogue'
 import { Gallery } from '../../components/gallery'
 import { TripPlanner } from '../../components/planner'
 import { allPaths, catalog, formatDate, guides, guidesByPath, hero, legacyGuideArchive, meta, site, tourOptions, toursByPath, travelMonths, type Guide, type Tour } from '../../lib/site'
-import { articleSnippet, faqSnippet, howToSnippet, serviceSnippet, tourSnippet } from '../../lib/structured-data'
+import { articleSnippet, faqSnippet, howToSnippet, serviceSnippet, tourListSnippet, tourSnippet } from '../../lib/structured-data'
 import { brand, email, location, maps, phoneLabel, telephone, waMessage, whatsapp } from '../../lib/contact'
 import { destinationCard } from '../../content/destinations'
 import { planningForGuide } from '../../content/guide-planning'
@@ -216,6 +216,7 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
           )}</nav>
           <Catalogue tours={items} />
         </section>
+        <JsonLd value={tourListSnippet(title, items)} />
         {chosen.category && <JsonLd value={serviceSnippet(path, title, description)} />}
       </div>
     )
