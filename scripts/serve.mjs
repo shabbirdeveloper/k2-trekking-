@@ -42,6 +42,11 @@ createServer(async (request, response) => {
   }
 
   let details = await stat(file).catch(() => null)
+  // Windows exports can nest the catch-all page payload instead of using the flat prefetch URL.
+  if (!details && file.endsWith(sep + '__next.$c$segments.__PAGE__.txt')) {
+    file = file.replace(/\.__PAGE__\.txt$/, sep + '__PAGE__.txt')
+    details = await stat(file).catch(() => null)
+  }
   if (details?.isDirectory()) {
     file = join(file, 'index.html')
     details = await stat(file).catch(() => null)

@@ -8,7 +8,7 @@ import { organization } from '../lib/structured-data'
 import { brand, email, facebook, instagram, location, maps, phoneLabel, telephone, whatsapp } from '../lib/contact'
 import { EmailIcon, LocationIcon, PhoneIcon } from '../components/contact-icons'
 import { JsonLd } from '../components/json-ld'
-import { SiteNavigation } from '../components/site-navigation'
+import { MobileTripBar, SiteNavigation } from '../components/site-navigation'
 import { Arrow, PhotoImage } from '../components/ui'
 
 const montserrat = localFont({
@@ -37,17 +37,6 @@ export const metadata: Metadata = {
   icons: site.logo ? { icon: site.logo } : undefined,
 }
 
-const nav = [
-  ['Home', '/'],
-  ['Destinations', '/tour/'],
-  ['Treks', '/tour-type/trekking/'],
-  ['Expeditions', '/tour-type/expedition/'],
-  ['About', '/about-us/'],
-  ['Contact', '/contact-us/'],
-  ['Gallery', '/gallery/'],
-  ['Travel guides', '/blogs/'],
-] as const
-
 function Brand() {
   return (
     <Link href="/" className="brand" aria-label={`${brand} home`}>
@@ -63,7 +52,7 @@ function Header() {
     <header className="site-header">
       <div className="wrap header-inner">
         <Brand />
-        <SiteNavigation links={nav} />
+        <SiteNavigation />
       </div>
     </header>
   )
@@ -132,6 +121,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <Header />
+        <MobileTripBar />
         <main id="main">
           {children}
           <div className="whatsapp-dock">

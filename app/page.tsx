@@ -90,7 +90,6 @@ export default function Home() {
       </section>
 
       <MountainPanorama />
-      <CompareTreks trips={trips} />
 
       <section className="section wrap" id="destinations">
         <SectionHeading title="Featured destinations" href="/tour/" link="View all tours">
@@ -144,6 +143,8 @@ export default function Home() {
           </dl>
         </div>
       </section>
+
+      <CompareTreks trips={trips} />
 
       <section className="section wrap testimonials" aria-labelledby="reviews">
         <h2 id="reviews">What trekkers say</h2>
