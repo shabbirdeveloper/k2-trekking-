@@ -10,7 +10,7 @@ function latestDate(values: string[]) {
 export default function sitemap(): MetadataRoute.Sitemap {
   if (noIndex) return []
   const collectionDates: Record<string, number> = {
-    '/': Date.parse('2026-12-12'),
+    '/': Date.parse('2026-12-15'),
     '/blogs/': latestDate(guides.map(guide => guide.modified || guide.date)),
     '/tour/': latestDate(tours.map(tour => tour.modified)),
     '/tour-type/trekking/': latestDate(tours.filter(tour => tour.category === 'Treks').map(tour => tour.modified)),

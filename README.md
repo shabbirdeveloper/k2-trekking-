@@ -22,10 +22,10 @@ The contents of `out/` form the deployable site. The preview server binds to loo
 
 ## Content and enquiries
 
-- `content/site.json` holds the migrated editorial content, tour dates, prices, FAQ answers and asset references. `content/import-report.json` records the original capture and exclusions. Edit the local content before rebuilding. The public site does not fetch from WordPress.
+- Keep all development, SEO, GEO and AEO changes in this Next.js repository. Edit `content/site.json` for tour descriptions, guides, FAQ answers, rates and asset references. Review `content/search-metadata.json` for title and heading overrides. Keep the migration scripts archived. Running them would overwrite the current content.
 - `public/media/` contains the original imagery resized to WebP, including the brand and affiliation marks. The REGO logo links to the partner website.
 - The trip planner prepares an enquiry with the selected package, travel month and contact details. Visitors choose WhatsApp or their email app to send the draft to the Skardu office. Existing bookings, submissions, comments and subscriber records require a separate data migration if needed.
-- The business confirmed US$2,200 per person for the standard 20-day K2 Base Camp Trek on 15 December 2026. Preserve this rate when importing older content. Departure years and seat availability still need confirmation from the Skardu office.
+- Set `confirmedPerPerson` only after the operator confirms a standard USD price. Store that rate in `price` using the format `US$2,200`. The catalogue, sample departure table and structured offer share that price. Yearless dates are examples. Only the separate confirmed departure feed can establish current seats.
 
 ## Homepage trip planning
 
@@ -49,22 +49,12 @@ Run `node --test scripts/trip-search.test.mjs` to check the schedule and finder,
 
 ## SEO and hosting
 
-The production origin is `https://www.k2trekkingandexpedition.com`. Vercel redirects the bare domain to this host. Keep the canonical URLs, sitemaps, structured data and `llms.txt` aligned with that destination. Tour and guide paths retain their trailing slashes. `/sitemap_index.xml` points to the public page sitemap and Skardu office listing. The previous `/category/tours/` archive permanently redirects to `/blogs/` in the preview server and on Apache hosts that use the exported `.htaccess`. Configure the equivalent HTTP 301 on other hosts. The exported archive fallback points to the guide library and carries `noindex`.
+The production origin is `https://www.k2trekkingandexpedition.com`. Vercel redirects the bare domain to this host. Keep the canonical URLs, sitemaps, structured data and `llms.txt` aligned with that destination. Tour and guide paths retain their trailing slashes. `/sitemap_index.xml` points to the public page sitemap and Skardu office listing. The preview server and Vercel's `vercel.json` both redirect the old `/category/tours/` archive to `/blogs/` permanently. The exported archive fallback carries `noindex`.
 
 The shared layout loads Ahrefs Web Analytics once per document. Set `K2_NOINDEX=1` on staging builds to omit the script and disable indexing. The enquiry form opens WhatsApp or email drafts from buttons because click analytics can collect link URLs containing private enquiry details.
 
-`npm run build` prepares intrinsic image sizes and 1200 × 630 social covers from the local media library. The export uses self-hosted Montserrat and Poppins fonts. Publish `out/` to a separate document root, serve directory indexes, and cache fingerprinted `/_next/static/` files with a long immutable lifetime. Serve HTML with revalidation so a deployment can update titles and canonicals immediately. Keep the public WordPress site available until the cutover. For staging, set `K2_NOINDEX=1` during the build and use a protected preview for private review.
+`npm run build` prepares intrinsic image sizes and 1200 × 630 social covers from the local media library. The export uses self-hosted Montserrat and Poppins fonts. Keep the answers shown on pages in sync with `lib/structured-data.ts`, the related guides in `content/tour-planning.ts`, the introductions in `content/guide-planning.ts` and the overview in `public/llms.txt`.
 
 After each build, run `npm run verify:search` to check metadata, crawl directives, required schema, image sizing, three-click reachability and the sitemap. Use the production URLs to check the HTTP redirect, Google rich result eligibility, and real-user Core Web Vitals after launch.
 
-Owner verification before launch: compare the published Skardu business name, street address, phone and map pin with the Google Business Profile. Confirm current tour pricing and availability before adding `Offer` data. Provide official opening hours or a founding year before publishing those facts. The four guides without a source modification date retain their known publication dates.
-
-## Updating the migration snapshot
-
-```sh
-node scripts/capture-wordpress.mjs --refresh
-npm run import:wordpress
-npm run build
-```
-
-The capture uses public pages and sitemaps. The importer sanitizes article HTML, removes scripts and WordPress widgets, and mirrors first-party image assets. Review the import report and the resulting pages before publishing a refreshed snapshot.
+Vercel deploys the Next.js project from GitHub's `main` branch. After deploying, verify the canonical host, archive redirect and changed pages against the live site. Keep the office address and contact details in `lib/contact.ts` consistent with the Google Business Profile. Only publish opening hours, founding dates and departure inventory once the operator confirms them.

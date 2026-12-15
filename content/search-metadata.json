@@ -58,7 +58,8 @@
     "title": "Spantik Peak Expedition | Guided Golden Peak Climb Pakistan"
   },
   "/tours/baltoro-glacier-trek/": {
-    "description": "Explore the Baltoro Glacier trek in Pakistan, from the Karakoram approach to Concordia and K2 Base Camp. Read the route and start planning your trip."
+    "description": "Explore the Baltoro Glacier trek in Pakistan, from the Karakoram approach to Concordia and K2 Base Camp. Read the route and start planning your trip.",
+    "heading": "Baltoro Glacier Trek to Concordia and K2 Base Camp"
   },
   "/tours/barah-broq-trek-blog/": {
     "description": "Plan a Barah Broq trek to Moses Peak near Skardu. Read how the multi-day hiking route in Gilgit-Baltistan is organised and where to look for K2 views.",
@@ -78,7 +79,8 @@
     "modified": "2026-12-12"
   },
   "/tours/best-time-to-visit-pakistan/": {
-    "title": "Best Time to Visit Pakistan for Trekking | Monthly Guide"
+    "title": "Best Time to Visit Pakistan for Trekking | Monthly Guide",
+    "heading": "Best Time to Visit Pakistan by Month and Region"
   },
   "/tours/broad-peak-tour-blog/": {
     "heading": "Broad Peak Climbing Guide: Route, Camps and Preparation",
@@ -99,7 +101,8 @@
     "modified": "2026-12-12"
   },
   "/tours/glacier-trekking/": {
-    "title": "Glacier Trekking in Pakistan | Baltoro and Karakoram Trails"
+    "title": "Glacier Trekking in Pakistan | Baltoro and Karakoram Trails",
+    "heading": "Glacier Trekking in Pakistan from Baltoro to Snow Lake"
   },
   "/tours/gondogoro-la-trek-blog/": {
     "heading": "Gondogoro La Crossing: Difficulty, Route and Preparation",
@@ -108,7 +111,8 @@
   },
   "/tours/high-altitude-treks-pakistan/": {
     "description": "Explore high-altitude treks in Pakistan, including K2 Base Camp and routes in the Karakoram. See how multi-day treks differ from valley hikes when planning.",
-    "title": "High-Altitude Treks in Pakistan | Compare Karakoram Routes"
+    "title": "High-Altitude Treks in Pakistan | Compare Karakoram Routes",
+    "heading": "Choosing a High-Altitude Trek in Pakistan"
   },
   "/tours/hunza-valley-tour-blog/": {
     "title": "Hunza Valley Travel Guide | Villages, Forts & Road Trips",
@@ -117,10 +121,12 @@
     "modified": "2026-12-12"
   },
   "/tours/hunza-valley-tour/": {
-    "description": "Plan a six-day Hunza Valley tour in Pakistan. See where the itinerary takes you along the Karakoram Highway, from historic forts to Attabad Lake."
+    "description": "Plan a six-day Hunza Valley tour in Pakistan. See where the itinerary takes you along the Karakoram Highway, from historic forts to Attabad Lake.",
+    "heading": "Six Days in Hunza Valley via the Karakoram Highway"
   },
   "/tours/hushe-valley-trek/": {
-    "title": "Hushe Valley Trek | Gondogoro La Crossing in Pakistan"
+    "title": "Hushe Valley Trek | Gondogoro La Crossing in Pakistan",
+    "heading": "Trekking into Hushe Valley via Gondogoro La"
   },
   "/tours/is-pakistan-safe-for-tourists/": {
     "heading": "Is Pakistan Safe for Tourists? What Travelers Need to Know",
@@ -140,18 +146,22 @@
     "modified": "2026-12-15"
   },
   "/tours/k2-vs-everest-base-camp/": {
-    "description": "Compare K2 and Everest Base Camp treks by route, altitude, scenery and difficulty. See how the two journeys differ to help you choose your next trek."
+    "description": "Compare K2 and Everest Base Camp treks by route, altitude, scenery and difficulty. See how the two journeys differ to help you choose your next trek.",
+    "heading": "K2 vs Everest Base Camp: Which Trek Suits You?"
   },
   "/tours/karakoram-trek-pakistan/": {
     "title": "Karakoram Trek Guide | Baltoro, Concordia & Gondogoro La",
-    "description": "Compare stages of a Karakoram trek in Pakistan from the Baltoro Glacier to K2 Base Camp and Gondogoro La. Learn what to consider when planning the route."
+    "description": "Compare stages of a Karakoram trek in Pakistan from the Baltoro Glacier to K2 Base Camp and Gondogoro La. Learn what to consider when planning the route.",
+    "heading": "Karakoram Trek Routes from Askoli to K2 Base Camp"
   },
   "/tours/khosar-gang-expedition-blog/": {
-    "description": "Explore the Khosar Gang expedition in Pakistan. Follow the approach from Islamabad through Skardu and Shigar Valley to the 6,400-metre Karakoram peak."
+    "description": "Explore the Khosar Gang expedition in Pakistan. Follow the approach from Islamabad through Skardu and Shigar Valley to the 6,400-metre Karakoram peak.",
+    "heading": "Khosar Gang Expedition from Shigar Valley"
   },
   "/tours/laila-peak-expedition-blog/": {
     "description": "Read the Laila Peak expedition guide for an introduction to this Karakoram summit in Pakistan, including the approach and how to plan the climbing trip.",
-    "title": "Laila Peak Expedition Guide | Approach from Hushe Valley"
+    "title": "Laila Peak Expedition Guide | Approach from Hushe Valley",
+    "heading": "Laila Peak Expedition from Hushe Valley"
   },
   "/tours/luxury-skardu-tour-blog/": {
     "heading": "How to Plan a Private Sightseeing Trip in Skardu",
@@ -164,7 +174,8 @@
     "modified": "2026-12-12"
   },
   "/tours/nanga-parbat-blog/": {
-    "title": "Nanga Parbat Base Camp Trek Pakistan | Planning Your Trip"
+    "title": "Nanga Parbat Base Camp Trek Pakistan | Planning Your Trip",
+    "heading": "Nanga Parbat and the Trek to Its Northern Base Camp"
   },
   "/tours/skardu-tour-blog/": {
     "heading": "Things to Do in Skardu and on Day Trips in Baltistan",
@@ -184,7 +195,8 @@
   },
   "/tours/snow-lake-trek-pakistan/": {
     "title": "Snow Lake Trek Pakistan | Biafo and Hispar La Route Guide",
-    "description": "Follow the Snow Lake trek in Pakistan across the Biafo and Hispar glaciers. Read about the Karakoram route, Hispar La and the approach to Hunza Valley."
+    "description": "Follow the Snow Lake trek in Pakistan across the Biafo and Hispar glaciers. Read about the Karakoram route, Hispar La and the approach to Hunza Valley.",
+    "heading": "Snow Lake Trek Across the Biafo and Hispar Glaciers"
   },
   "/tours/spantik-expedition-blog/": {
     "title": "Spantik Expedition Itinerary | Golden Peak 7,027m Guide",
@@ -192,11 +204,30 @@
     "modified": "2026-12-12"
   },
   "/tours/spantik-peak-expedition-blog/": {
-    "title": "Spantik Peak Expedition | How to Plan the 7,027m Climb"
+    "title": "Spantik Peak Expedition | How to Plan the 7,027m Climb",
+    "heading": "Planning a Spantik Summit Expedition"
   },
   "/tours/trango-towers-trek/": {
     "heading": "Trekking Toward Trango Towers on the Baltoro Approach",
     "title": "Trango Towers Trek | The Baltoro Glacier Approach Guide",
     "modified": "2026-12-12"
+  },
+  "/tours/fairy-meadows-trek-blog/": {
+    "heading": "From Fairy Meadows to Nanga Parbat Base Camp"
+  },
+  "/tours/pastore-peak-expedition-blog/": {
+    "heading": "Pastore Peak Expedition and the Baltoro Approach"
+  },
+  "/tours/thalay-la-trek-blog/": {
+    "heading": "Thalay La Trek from Khaplu to Hushe Valley"
+  },
+  "/tours/kutwal-lake-trek-blog/": {
+    "heading": "Kutwal Lake Trek in Haramosh Valley in Seven Days"
+  },
+  "/tours/spantik-base-camp-trek/": {
+    "heading": "Spantik Base Camp Trek to the Foot of Golden Peak"
+  },
+  "/tours/gondogoro-la-pass-trek/": {
+    "heading": "K2 Base Camp and Gondogoro La Pass Itinerary"
   }
 }

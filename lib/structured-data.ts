@@ -1,11 +1,11 @@
-import type { BlogPosting, BreadcrumbList, FAQPage, HowTo, ItemList, Service, TouristTrip, TravelAgency, WebSite, WithContext } from 'schema-dts'
-import { brand, email, hero, maps, office, telephone } from './contact'
+import type { AboutPage, BlogPosting, BreadcrumbList, ContactPage, FAQPage, HowTo, ItemList, Product, Service, TouristTrip, TravelAgency, WebSite, WithContext } from 'schema-dts'
+import { brand, email, facebook, hero, instagram, maps, office, telephone } from './contact'
 import { origin, site, type FAQ, type Guide, type Tour } from './site'
 
 const context = 'https://schema.org' as const
 const organizationId = `${origin}/#organization`
 
-export const organization: WithContext<TravelAgency> = {
+export const organization = {
   '@context': context,
   '@type': 'TravelAgency',
   '@id': organizationId,
@@ -17,6 +17,10 @@ export const organization: WithContext<TravelAgency> = {
   logo: site.logo ? origin + site.logo : undefined,
   image: origin + hero,
   hasMap: maps,
+  sameAs: [facebook, instagram],
+  areaServed: { '@type': 'Country', name: office.country },
+  founder: { '@type': 'Person', name: 'Ali Abbas', url: `${origin}/about-us/#our-story` },
+  contactPoint: { '@type': 'ContactPoint', contactType: 'Trip enquiries', telephone, email, url: `${origin}/contact-us/` },
   address: {
     '@type': 'PostalAddress',
     streetAddress: office.street,
@@ -27,7 +31,7 @@ export const organization: WithContext<TravelAgency> = {
   },
   geo: { '@type': 'GeoCoordinates', latitude: office.latitude, longitude: office.longitude },
   description: site.homepage.description,
-}
+} satisfies WithContext<TravelAgency>
 
 export const website: WithContext<WebSite> = {
   '@context': context,
@@ -36,20 +40,35 @@ export const website: WithContext<WebSite> = {
   name: brand,
   url: `${origin}/`,
   inLanguage: 'en',
-  publisher: { '@id': organizationId },
+  publisher: {
+    '@type': 'Organization', '@id': organizationId, name: brand,
+    url: organization.url, logo: organization.logo, sameAs: organization.sameAs,
+  },
 }
 
-export function tourListSnippet(title: string, trips: readonly { path: string; label: string }[]): WithContext<ItemList> {
+export function agencyPageSnippet(path: '/about-us/' | '/contact-us/', title: string, description: string): WithContext<AboutPage | ContactPage> {
+  return {
+    '@context': context,
+    '@type': path === '/about-us/' ? 'AboutPage' : 'ContactPage',
+    url: origin + path,
+    name: title,
+    description,
+    mainEntity: { '@id': organizationId },
+    isPartOf: { '@id': `${origin}/#website` },
+  }
+}
+
+export function listSnippet(title: string, items: readonly { path: string; label: string }[]): WithContext<ItemList> {
   return {
     '@context': context,
     '@type': 'ItemList',
     name: title,
-    numberOfItems: trips.length,
-    itemListElement: trips.map((trip, index) => ({
+    numberOfItems: items.length,
+    itemListElement: items.map((item, index) => ({
       '@type': 'ListItem',
       position: index + 1,
-      name: trip.label,
-      url: origin + trip.path,
+      name: item.label,
+      url: origin + item.path,
     })),
   }
 }
@@ -67,6 +86,33 @@ export function tourSnippet(tour: Tour, description = tour.description): WithCon
     image: origin + (tour.cover || tour.image || hero),
     provider: { '@id': organizationId },
     touristType: tour.category,
+    offers: tour.confirmedPerPerson ? { '@id': `${url}#offer` } : undefined,
+  }
+}
+
+export function packageSnippet(tour: Tour, description = tour.description): WithContext<Product> | undefined {
+  if (!tour.confirmedPerPerson) return
+  const url = origin + tour.path
+  const price = Number(tour.price.replace(/^US\$/, '').replaceAll(',', ''))
+  if (!Number.isFinite(price) || price <= 0) throw new Error(`Invalid confirmed USD rate for ${tour.path}`)
+  return {
+    '@context': context,
+    '@type': 'Product',
+    '@id': `${url}#package`,
+    name: tour.title,
+    url,
+    description,
+    image: origin + (tour.cover || tour.image || hero),
+    brand: { '@id': organizationId },
+    offers: {
+      '@type': 'Offer',
+      '@id': `${url}#offer`,
+      url: `${url}#departure`,
+      seller: { '@id': organizationId },
+      priceCurrency: 'USD',
+      price,
+      description: 'Standard rate per person',
+    },
   }
 }
 
@@ -84,7 +130,7 @@ export function articleSnippet(guide: Guide): WithContext<BlogPosting> {
     datePublished: guide.date || undefined,
     dateModified: guide.modified || undefined,
     inLanguage: 'en',
-    author: { '@type': 'Organization', '@id': organizationId, name: brand, url: `${origin}/about-us/` },
+    author: { '@type': 'Organization', '@id': organizationId, name: brand, url: organization.url },
     publisher: { '@id': organizationId },
   }
 }

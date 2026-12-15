@@ -11,7 +11,7 @@ import { Catalogue } from '../../components/catalogue'
 import { Gallery } from '../../components/gallery'
 import { TripPlanner } from '../../components/planner'
 import { allPaths, catalog, formatDate, guides, guidesByPath, hero, legacyGuideArchive, meta, site, tourOptions, toursByPath, travelMonths, type Guide, type Tour } from '../../lib/site'
-import { articleSnippet, faqSnippet, howToSnippet, serviceSnippet, tourListSnippet, tourSnippet } from '../../lib/structured-data'
+import { agencyPageSnippet, articleSnippet, faqSnippet, howToSnippet, listSnippet, packageSnippet, serviceSnippet, tourSnippet } from '../../lib/structured-data'
 import { brand, email, location, maps, phoneLabel, telephone, waMessage, whatsapp } from '../../lib/contact'
 import { destinationCard } from '../../content/destinations'
 import { planningForGuide } from '../../content/guide-planning'
@@ -65,6 +65,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 function TourPage({ tour }: { tour: Tour }) {
   const duration = tour.duration && (/days?$/i.test(tour.duration) ? tour.duration : `${tour.duration} days`)
   const planning = planningForTour(tour.path)
+  const packageData = packageSnippet(tour, planning?.summary)
   const faq = [...(planning?.faq ?? []), ...tour.faq]
   const planningGuides = planning?.guides.flatMap(path => {
     const guide = guidesByPath.get(path)
@@ -102,18 +103,19 @@ function TourPage({ tour }: { tour: Tour }) {
 
           <section id="departure">
             <h2>Departures and costs</h2>
+            {packageData && <p className="standard-rate">The standard rate is <strong>{tour.price} per person</strong>.</p>}
             {planning?.scheduleNote && <p className="section-note">{planning.scheduleNote}</p>}
             {tour.departures.length > 0 ? <>
-              <p className="section-note">Ask us to confirm the departure year, price and availability before making travel plans.</p>
+              <p className="section-note">These are sample dates. Ask our Skardu team to confirm the year, available places and a written quote for your group.</p>
               <div className="table-frame">
                 <table className="departure-table">
-                  <caption className="sr-only">Published departure dates and prices in US dollars</caption>
+                  <caption className="sr-only">Sample departure dates and {packageData ? 'standard per-person' : 'indicative'} prices in US dollars</caption>
                   <thead><tr><th scope="col">Start</th><th scope="col">End</th><th scope="col">Price (USD)</th><th scope="col">Availability</th><th scope="col"><span className="sr-only">Enquire</span></th></tr></thead>
                   <tbody>{tour.departures.map((row, i) => <tr key={`${row.start}-${i}`}>
                     <td data-label="Start">{row.start}</td>
-                    <td data-label="End">{row.end}</td>
-                    <td data-label="Price (USD)">{row.price}</td>
-                    <td data-label="Availability">{row.availability}</td>
+                    <td data-label="End">{row.end || 'On request'}</td>
+                    <td data-label="Price (USD)">{packageData ? tour.price : row.price}</td>
+                    <td data-label="Availability">On request</td>
                     <td><a className="text-link" href={waMessage(`Hello, could you confirm the year, price and availability for ${tour.title}, departing ${row.start}?`)} target="_blank" rel="noreferrer">Enquire <Arrow /></a></td>
                   </tr>)}</tbody>
                 </table>
@@ -160,6 +162,7 @@ function TourPage({ tour }: { tour: Tour }) {
         <div className="tour-grid">{related.map(entry => <TourCard key={entry.path} tour={entry} />)}</div>
       </div></section>}
       <JsonLd value={tourSnippet(tour, planning?.summary)} />
+      {packageData && <JsonLd value={packageData} />}
       {faq.length > 0 && <JsonLd value={faqSnippet(faq)} />}
     </>
   )
@@ -216,7 +219,7 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
           )}</nav>
           <Catalogue tours={items} />
         </section>
-        <JsonLd value={tourListSnippet(title, items)} />
+        <JsonLd value={listSnippet(title, items)} />
         {chosen.category && <JsonLd value={serviceSnippet(path, title, description)} />}
       </div>
     )
@@ -230,6 +233,7 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
 
   if (path === guidesHub.path) {
     const featuredPaths = new Set(featuredGuides.map(guide => guide.path))
+    const otherGuides = guides.filter(guide => !featuredPaths.has(guide.path))
     return <>
       <PageBanner title={title} path={path} description={description} />
       <div className="section wrap guide-library">
@@ -247,12 +251,13 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
         <section aria-labelledby="more-guides-heading">
           <h2 id="more-guides-heading">More travel guides</h2>
           <ul className="guide-library-list" role="list">
-            {guides.filter(guide => !featuredPaths.has(guide.path)).map(guide => (
+            {otherGuides.map(guide => (
               <li key={guide.path}><Link href={guide.path} prefetch={false}>{guide.title}<Arrow /></Link></li>
             ))}
           </ul>
         </section>
       </div>
+      <JsonLd value={listSnippet(title, [...featuredGuides, ...otherGuides].map(guide => ({ path: guide.path, label: guide.title })))} />
     </>
   }
 
@@ -262,9 +267,13 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
   }
 
   if (path === '/about-us/') {
-    return <AboutPage title={title} description={description} path={path} />
+    return <>
+      <AboutPage title={title} description={description} path={path} />
+      <JsonLd value={agencyPageSnippet(path, title, description)} />
+    </>
   }
 
+  if (path !== '/contact-us/') notFound()
   return <>
     <PageBanner title={title} path={path} description={description} />
     <div className="wrap contact-grid" id="contact">
@@ -292,6 +301,7 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
       </section>
       <TripPlanner tours={tourOptions} months={travelMonths} expanded />
     </div>
+    <JsonLd value={agencyPageSnippet(path, title, description)} />
   </>
 }
 

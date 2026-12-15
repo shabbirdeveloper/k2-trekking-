@@ -34,6 +34,13 @@ const baseCampTour = '/tour/k2-base-camp-trek/'
 const baseCampGuide = '/tours/k2-base-camp-trek-cost/'
 const baseCampPrice = 'US$2,200'
 const baseCampRate = `${baseCampPrice} per person`
+const source = JSON.parse(await readFile('content/site.json', 'utf8'))
+const confirmed = new Map(source.tours.filter(tour => tour.confirmedPerPerson).map(tour => [tour.path, tour.price]))
+const deployment = JSON.parse(await readFile('vercel.json', 'utf8'))
+for (const oldPath of ['/category/tours', '/category/tours/']) {
+  verify(deployment.redirects.some(r => r.source === oldPath && r.destination === '/blogs/' && r.statusCode === 301),
+    `${oldPath} Vercel archive redirect`)
+}
 const home = routes.get('/')
 const card = home(`.tour-card:has(a[href="${baseCampTour}"]) .price`).first()
 verify(card.text().replace(/\s/g, '') === baseCampPrice, 'K2 Base Camp homepage price')
@@ -78,8 +85,13 @@ function verifySchema(route, $) {
   verify(agency?.name && agency.telephone && agency.address?.streetAddress && agency.geo?.latitude, `${route} local business data`)
   verify($('footer').text().includes(agency?.name ?? 'invalid') && $('footer address, footer a').text().includes(agency?.address?.streetAddress ?? 'invalid') && $('footer a[href^="tel:"]').attr('href') === `tel:${agency?.telephone}`, `${route} visible business data`)
 
-  if (route === '/') verify(data.get('WebSite')?.url === `${origin}/`, `${route} WebSite data`)
-  else {
+  if (route === '/') {
+    const web = data.get('WebSite')
+    verify(web?.url === `${origin}/` && web.publisher?.['@id'] === agency?.['@id'], 'WebSite publisher')
+    verify(agency?.founder?.name === 'Ali Abbas' && agency?.contactPoint?.telephone === agency?.telephone, 'Founder and office contact')
+    verify(agency?.sameAs?.length >= 2 && agency.sameAs.every(url => $('footer a').toArray().some(a => $(a).attr('href') === url)), 'Visible social profiles')
+    verify(faqs.some(faq => faq.acceptedAnswer.text.includes(baseCampRate)) && llms.includes(baseCampRate), 'K2 rate in answers and llms.txt')
+  } else {
     const crumbList = data.get('BreadcrumbList')?.itemListElement ?? []
     const crumbNav = $('[aria-label="Breadcrumb"]')
     verify(crumbList.length >= 2 && crumbList.at(-1)?.item === origin + route, `${route} breadcrumb list`)
@@ -87,6 +99,11 @@ function verifySchema(route, $) {
   }
 
   const isTour = route !== '/tour/' && route.startsWith('/tour/')
+  if (route === '/about-us/' || route === '/contact-us/') {
+    const page = data.get(route === '/about-us/' ? 'AboutPage' : 'ContactPage')
+    verify(page?.url === origin + route && page.mainEntity?.['@id'] === agency?.['@id'], `${route} agency reference`)
+  }
+  verify(data.has('Product') === confirmed.has(route), `${route} package markup requires a confirmed price`)
   if (isTour) {
     const trip = data.get('TouristTrip')
     const summary = normalize($('.trip-summary').text())
@@ -94,19 +111,36 @@ function verifySchema(route, $) {
     verify(trip?.name === $('h1').text() && trip.description === summary, `${route} visible trip data`)
     verify(words >= 40 && words <= 60, `${route} direct answer length (${words} words)`)
     verify($('#overvieww a[href^="/tours/"]').length > 0, `${route} contextual planning guides`)
+    const rate = confirmed.get(route)
+    if (rate) {
+      const product = data.get('Product')
+      const offer = product?.offers
+      const formatted = 'US$' + offer?.price?.toLocaleString('en-US')
+      verify(product?.name === trip?.name && product?.description === summary && product?.url === origin + route, `${route} visible package details`)
+      verify(offer?.['@type'] === 'Offer' && offer['@id'] === trip?.offers?.['@id'] && offer.priceCurrency === 'USD' &&
+        offer.seller?.['@id'] === agency?.['@id'] && offer.url === origin + route + '#departure' && !offer.availability, `${route} offer details`)
+      verify(rate === formatted && $('#departure .standard-rate').text().includes(`${rate} per person`), `${route} visible standard rate`)
+      const rows = $('#departure td[data-label="Price (USD)"]').toArray()
+      verify(rows.length && rows.every(td => $(td).text() === rate), `${route} sample rates`)
+      const catalogue = routes.get('/tour/')
+      verify(catalogue(`.destination-card[href="${route}"] strong`).text().replace(/\s/g, '').includes(rate), `${route} catalogue price`)
+    }
   }
   if (route.startsWith('/tour-type/')) verify(data.get('Service')?.name === $('h1').text(), `${route} service data`)
-  if (route === '/tour/' || route.startsWith('/tour-type/')) {
+  if (route === '/blogs/' || route === '/tour/' || route.startsWith('/tour-type/')) {
     const list = data.get('ItemList')
-    const cards = $('.destination-grid a.destination-card').toArray()
+    const cards = $(route === '/blogs/' ? '.guide-library a' : '.destination-grid a.destination-card').toArray()
     verify(cards.length > 0 && list?.numberOfItems === cards.length && list.itemListElement.length === cards.length &&
       cards.every((card, index) => {
         const entry = list.itemListElement[index]
-        return entry.position === index + 1 && entry.name === $(card).find('h3').text() && entry.url === origin + $(card).attr('href')
-      }), `${route} ItemList must match the visible trips in order`)
+        const label = route === '/blogs/' ? $(card).clone().find('[aria-hidden="true"]').remove().end().text() : $(card).find('h3').text()
+        return entry.position === index + 1 && entry.name === label && entry.url === origin + $(card).attr('href')
+      }), `${route} ItemList must match the visible links in order`)
   }
   if (route.startsWith('/tours/')) {
     const article = data.get('BlogPosting')
+    const words = normalize($('.article-body .rich-text p').first().text()).split(/\s+/).length
+    verify(words >= 40 && words <= 60, `${route} guide opening answer (${words} words)`)
     verify(article?.headline === $('h1').text() && article.author?.name && article.datePublished, `${route} article data`)
     verify($('time').toArray().some(el => $(el).attr('datetime') === article?.datePublished), `${route} visible publication date`)
     verify($('meta[property="article:published_time"]').attr('content') === article.datePublished, `${route} social publication date`)
@@ -195,6 +229,12 @@ for (const [route, $] of routes) {
     const planner = $('#tour-enquiry')
     verify(planner.find('form').length === 1 && planner.find('select[name="tour"] option[selected]').text() === $('h1').text(), `${route} preselected enquiry tour`)
   }
+}
+
+for (const route of routes.keys()) {
+  if (!route.startsWith('/tours/')) continue
+  const sources = [...linksByRoute].filter(([from, links]) => from !== route && links.has(route) && from !== '/category/tours/')
+  verify(sources.length >= 2, `${route} linked from only ${sources.length} other pages`)
 }
 
 for (const filename of filesLinked) {

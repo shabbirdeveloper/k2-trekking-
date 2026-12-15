@@ -43,7 +43,7 @@ const planning: Readonly<Partial<Record<string, TourPlanning>>> = {
   },
   'hunza-valley': {
     summary: 'The Hunza Valley tour is a six-day road trip from Islamabad with overnight stops in Naran or Chilas along the way. The itinerary includes time in Hunza to see its historic forts and visit Attabad Lake and the Passu area. Ask the team which stops and overnight locations suit your travel dates.',
-    guides: ['/tours/hunza-valley-tour-blog/', '/tours/best-time-to-visit-pakistan/'],
+    guides: ['/tours/hunza-valley-tour/', '/tours/hunza-valley-tour-blog/', '/tours/best-time-to-visit-pakistan/'],
     faq: [
       { question: 'Where does the six-day Hunza Valley tour start and finish?', answer: 'It starts and finishes in Islamabad. The driving itinerary uses an overnight stop in Naran or Chilas in each direction.' },
       { question: 'Can I visit Attabad Lake and Passu on this Hunza trip?', answer: 'The package features Attabad Lake and the Passu area. Ask the team how to fit these stops alongside the forts and villages you want to see.' },
@@ -59,7 +59,7 @@ const planning: Readonly<Partial<Record<string, TourPlanning>>> = {
   },
   'k2-base-camp-trek': {
     summary: 'The 20-day guided K2 Base Camp Trek costs US$2,200 per person and starts in Islamabad. Travel through Skardu to Askoli, then follow the Baltoro Glacier to Concordia. Visit K2 Base Camp on a day hike and return via Askoli. The Gondogoro La crossing is a separate package.',
-    guides: ['/tours/k2-base-camp-trek-cost/', '/tours/pakistan-trekking-permit/', '/tours/concordia-k2-trek/'],
+    guides: ['/tours/k2-base-camp-trek-cost/', '/tours/best-k2-base-camp-trek/', '/tours/pakistan-trekking-permit/', '/tours/concordia-k2-trek/'],
     faq: [
       { question: 'How many days does the K2 Base Camp package take?', answer: 'The published package runs for 20 days from Islamabad back to Islamabad. It includes the Skardu transfers, time to acclimatize at Paiju, the base camp visit and the return trek to Askoli.' },
       { question: 'When do trekkers reach Concordia and K2 Base Camp?', answer: 'The sample itinerary reaches Concordia on day 11 and visits K2 Base Camp on day 12. The K2 Base Camp visit is a day hike, with the actual schedule subject to conditions.' },
@@ -101,7 +101,7 @@ const planning: Readonly<Partial<Record<string, TourPlanning>>> = {
   },
   'nanga-parbat-base-camp-trek': {
     summary: 'The nine-day Nanga Parbat Base Camp trek begins in Islamabad and approaches the mountain through Fairy Meadows. The sample itinerary reaches base camp on day four, sets aside day five for acclimatization there and descends through Fairy Meadows. This is the Fairy Meadows route on the north side of the mountain.',
-    guides: ['/tours/best-nanga-parbat-base-camp-trek/', '/tours/fairy-meadows-trek-blog/'],
+    guides: ['/tours/best-nanga-parbat-base-camp-trek/', '/tours/nanga-parbat-base-camp-trek-blog/', '/tours/fairy-meadows-trek-blog/'],
     faq: [
       { question: 'Which route goes to Nanga Parbat Base Camp on this trek?', answer: 'This itinerary approaches from Fairy Meadows. It goes to base camp and returns through Fairy Meadows before the drive back toward Islamabad.' },
       { question: 'How long is the Nanga Parbat Base Camp package?', answer: 'The published itinerary allows nine days from Islamabad to Islamabad, including a day set aside for acclimatization at base camp.' },
@@ -150,7 +150,7 @@ const planning: Readonly<Partial<Record<string, TourPlanning>>> = {
   },
   'spantik-peak-expedition': {
     summary: 'The 28-day Spantik Peak expedition approaches Golden Peak from Arandu via Chogo Brangsa and Bolocho in Gilgit-Baltistan. The itinerary reaches Spantik Base Camp on day six before a climbing and acclimatization period. Ask for the proposed camp schedule, available mountain support and what the team requires of climbers on your departure.',
-    guides: ['/tours/spantik-expedition-blog/', '/tours/pakistan-trekking-permit/'],
+    guides: ['/tours/spantik-expedition-blog/', '/tours/spantik-peak-expedition-blog/', '/tours/pakistan-trekking-permit/'],
     faq: [
       { question: 'How long is the Spantik climbing expedition?', answer: 'The published itinerary is 28 days from Islamabad, with days seven to twenty set aside for acclimatization and climbing before the return.' },
       { question: 'Is the Spantik expedition the same as the base camp trek?', answer: 'They share the approach from Arandu. The expedition continues into a summit-climbing phase, while the trekking package returns from base camp.' },
@@ -167,7 +167,7 @@ const planning: Readonly<Partial<Record<string, TourPlanning>>> = {
   },
   'trango-towers-expedition': {
     summary: 'The Trango Towers expedition is a technical climbing trip in Pakistan’s Karakoram. The approach uses Skardu, Askole and the Baltoro Glacier before reaching Trango Base Camp. Great Trango Tower and Nameless Tower are different objectives. Tell the team which tower and route you are considering when requesting a plan and quote.',
-    guides: ['/tours/trango-towers-tour/', '/tours/trango-towers-trek-blog/', '/tours/pakistan-trekking-permit/'],
+    guides: ['/tours/trango-towers-tour/', '/tours/trango-towers-trek/', '/tours/trango-towers-trek-blog/', '/tours/pakistan-trekking-permit/'],
     faq: [
       { question: 'How do climbers reach Trango Base Camp?', answer: 'The sample approach drives from Skardu to Askole and treks through Jhola, Paiju and Faqeer Camp before reaching Trango Base Camp on day nine.' },
     ],
