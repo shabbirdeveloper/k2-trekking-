@@ -240,7 +240,15 @@ button.text-link { background: transparent; border: 0; padding: 0; }
 .form-hint { margin: 0; color: var(--muted); font-size: .76rem; }
 .form-status { padding: .68rem; background: #e8f0e8; border-radius: 3px; font-size: .85rem; }
 .form-status p { margin: 0 0 .3rem; }
-.form-status a { text-decoration: underline; text-underline-offset: .15em; font-weight: 650; }
+.form-status button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: .15em;
+  font-weight: 650;
+}
 .form-error { color: #9c2f21; font-size: .84rem; margin: 0; font-weight: 650; }
 
 /* Skardu to K2, illustrated outbound route */

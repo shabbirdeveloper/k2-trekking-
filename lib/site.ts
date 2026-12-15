@@ -39,7 +39,7 @@ export type Guide = {
 export type CardTour = Pick<Tour, 'path' | 'title' | 'description' | 'category' | 'price' | 'duration' | 'image'>
 
 export const site = imported
-export const origin = 'https://k2trekkingandexpedition.com'
+export const origin = 'https://www.k2trekkingandexpedition.com'
 export const noIndex = process.env.K2_NOINDEX === '1'
 export { hero }
 export const tours: Tour[] = site.tours

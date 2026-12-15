@@ -49,7 +49,9 @@ Run `node --test scripts/trip-search.test.mjs` to check the schedule and finder,
 
 ## SEO and hosting
 
-The site uses the production domain in canonical tags and preserves the existing tour and guide paths with trailing slashes. `/sitemap_index.xml` points to the public page sitemap and Skardu office listing. The previous `/category/tours/` archive permanently redirects to `/blogs/` in the preview server and on Apache hosts that use the exported `.htaccess`. Configure the equivalent HTTP 301 on other hosts. The exported archive fallback points to the guide library and carries `noindex`.
+The production origin is `https://www.k2trekkingandexpedition.com`. Vercel redirects the bare domain to this host. Keep the canonical URLs, sitemaps, structured data and `llms.txt` aligned with that destination. Tour and guide paths retain their trailing slashes. `/sitemap_index.xml` points to the public page sitemap and Skardu office listing. The previous `/category/tours/` archive permanently redirects to `/blogs/` in the preview server and on Apache hosts that use the exported `.htaccess`. Configure the equivalent HTTP 301 on other hosts. The exported archive fallback points to the guide library and carries `noindex`.
+
+The shared layout loads Ahrefs Web Analytics once per document. Set `K2_NOINDEX=1` on staging builds to omit the script and disable indexing. The enquiry form opens WhatsApp or email drafts from buttons because click analytics can collect link URLs containing private enquiry details.
 
 `npm run build` prepares intrinsic image sizes and 1200 × 630 social covers from the local media library. The export uses self-hosted Montserrat and Poppins fonts. Publish `out/` to a separate document root, serve directory indexes, and cache fingerprinted `/_next/static/` files with a long immutable lifetime. Serve HTML with revalidation so a deployment can update titles and canonicals immediately. Keep the public WordPress site available until the cutover. For staging, set `K2_NOINDEX=1` during the build and use a protected preview for private review.
 

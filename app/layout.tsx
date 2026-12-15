@@ -3,7 +3,7 @@ import localFont from 'next/font/local'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import './site.css'
-import { site, origin } from '../lib/site'
+import { noIndex, origin, site } from '../lib/site'
 import { organization } from '../lib/structured-data'
 import { brand, email, facebook, instagram, location, maps, phoneLabel, telephone, whatsapp } from '../lib/contact'
 import { EmailIcon, LocationIcon, PhoneIcon } from '../components/contact-icons'
@@ -118,6 +118,11 @@ function Footer() {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${montserrat.variable} ${poppins.variable}`}>
+      <head>
+        {!noIndex && (
+          <script src="https://analytics.ahrefs.com/analytics.js" data-key="/5rarPw9sNUtKQHwAsIDbA" async />
+        )}
+      </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
         <Header />

@@ -4,7 +4,8 @@ import path from 'node:path'
 import { load } from 'cheerio'
 import sharp from 'sharp'
 
-const origin = 'https://k2trekkingandexpedition.com'
+const domain = 'k2trekkingandexpedition.com'
+const origin = `https://www.${domain}`
 const output = path.resolve('out')
 const read = file => readFile(path.join(output, file), 'utf8')
 const normalize = text => text.replace(/\s+/g, ' ').trim()
@@ -31,6 +32,7 @@ assert(routes.has('/'), 'Build the site before running the search audit.')
 
 const sitemap = load(await read('sitemap.xml'), { xml: true })
 const sitemapIndex = load(await read('sitemap_index.xml'), { xml: true })
+const localSitemap = load(await read('local-sitemap.xml'), { xml: true })
 const robots = await read('robots.txt')
 const llms = await read('llms.txt')
 const staging = !robots.includes('Sitemap:') && /Disallow:\s*\/$/m.test(robots)
@@ -54,6 +56,7 @@ function verifySchema(route, $) {
   for (const script of $('script[type="application/ld+json"]').toArray()) {
     const entry = JSON.parse($(script).html())
     verify(entry['@context'] === 'https://schema.org', `${route} schema context`)
+    verify(!JSON.stringify(entry).includes(`//${domain}/`), `${route} non-canonical host in structured data`)
     data.set(entry['@type'], entry)
     graphCounts.set(entry['@type'], (graphCounts.get(entry['@type']) ?? 0) + 1)
     if (entry['@type'] === 'FAQPage') faqs.push(...entry.mainEntity)
@@ -107,12 +110,15 @@ for (const [route, $] of routes) {
   const title = normalize($('head title').text())
   const description = normalize($('meta[name="description"]').attr('content') ?? '')
   const canonical = $('link[rel="canonical"]').attr('href')
+  const analytics = $('script[src="https://analytics.ahrefs.com/analytics.js"]')
+  const hasTracker = analytics.length === 1 && analytics.is('head script[async]') && analytics.attr('data-key')?.trim()
+  verify(staging ? analytics.length === 0 : hasTracker, `${route} Ahrefs Analytics installation`)
   const robotsMeta = ($('meta[name="robots"]').attr('content') ?? '').split(',').map(directive => directive.trim())
   verify(title.length >= 50 && title.length <= 60 && !titles.has(title), `${route} unique 50–60 character title (${title.length})`)
   verify(description.length >= 140 && description.length <= 160 && !descriptions.has(description), `${route} unique 140–160 character description (${description.length})`)
   titles.add(title)
   descriptions.add(description)
-  verify(canonical === origin + (legacy ? '/blogs/' : route), `${route} canonical`)
+  verify($('link[rel="canonical"]').length === 1 && canonical === origin + (legacy ? '/blogs/' : route), `${route} canonical`)
   verify(robotsMeta.includes(legacy || staging ? 'noindex' : 'index') && robotsMeta.includes(staging ? 'nofollow' : 'follow'), `${route} robots meta`)
   verify(indexedRoutes.has(route) === (!legacy && !staging), `${route} sitemap membership`)
 
@@ -121,6 +127,7 @@ for (const [route, $] of routes) {
   verify(social('title') === title && social('description') === description && social('url') === canonical, `${route} Open Graph text`)
   verify(social('image:width') === '1200' && social('image:height') === '630' && social('image:alt'), `${route} Open Graph image metadata`)
   verify(twitter('title') === title && twitter('description') === description && twitter('card') === 'summary_large_image' && twitter('image') === social('image'), `${route} Twitter Card`)
+  verify(social('image')?.startsWith(`${origin}/social/`), `${route} social image URL`)
   if (social('image')) socialImages.add(new URL(social('image')).pathname.slice(1))
 
   verify($('main').length === 1 && $('h1').length === 1, `${route} main and H1`)
@@ -136,7 +143,8 @@ for (const [route, $] of routes) {
   const links = new Set()
   for (const el of $('a[href]').toArray()) {
     const link = new URL($(el).attr('href'), origin + route)
-    if (!['http:', 'https:'].includes(link.protocol) || link.hostname.replace(/^www\./, '') !== new URL(origin).hostname) continue
+    if (!['http:', 'https:'].includes(link.protocol) || link.hostname.replace(/^www\./, '') !== domain) continue
+    verify(link.origin === origin, `${route} non-canonical internal link ${link.href}`)
     const pathname = decodeURIComponent(link.pathname)
     const destination = pathname.endsWith('/') ? pathname : `${pathname}/`
     internalLinkCount++
@@ -174,7 +182,10 @@ for (const filename of socialImages) {
 
 for (const url of sitemapURLs) verify(url.startsWith(`${origin}/`) && routes.has(new URL(url).pathname), `${url} exported sitemap URL`)
 verify(indexedRoutes.size === sitemapURLs.length, 'Sitemap contains duplicate URLs')
-verify(staging ? sitemapIndex('loc').length === 0 : sitemapIndex('loc').toArray().some(el => sitemapIndex(el).text() === `${origin}/sitemap.xml`), 'Sitemap index entries')
+const indexEntries = sitemapIndex('loc').map((_, el) => sitemapIndex(el).text()).get()
+const expectedEntries = staging ? [] : [`${origin}/sitemap.xml`, `${origin}/local-sitemap.xml`]
+verify(indexEntries.length === expectedEntries.length && expectedEntries.every(url => indexEntries.includes(url)), 'Sitemap index entries')
+verify(localSitemap('url > loc').text() === `${origin}/locations.kml`, 'Local sitemap location URL')
 
 if (!staging) {
   for (const crawler of ['*', 'GPTBot', 'OAI-SearchBot', 'ClaudeBot', 'Claude-SearchBot', 'PerplexityBot', 'Google-Extended']) {
@@ -192,7 +203,10 @@ for (const [route, depth] of linksFromHome) {
   }
 }
 for (const route of indexedRoutes) verify(linksFromHome.has(route), `${route} is more than three links from the homepage`)
-for (const match of llms.matchAll(/\]\((https:\/\/[^)]+)\)/g)) verify(routes.has(new URL(match[1]).pathname), `${match[1]} from llms.txt`)
+for (const match of llms.matchAll(/\]\((https?:\/\/[^)]+)\)/g)) {
+  const link = new URL(match[1])
+  verify(link.origin === origin && routes.has(link.pathname), `${match[1]} from llms.txt`)
+}
 
 const notFound = load(await read('404.html'))
 verify(notFound('meta[name="robots"]').toArray().some(el => notFound(el).attr('content').includes('noindex')), '404 noindex')

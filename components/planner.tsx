@@ -95,8 +95,13 @@ export function TripPlanner({ id = 'plan', tours, months, selected = '', expande
         {draft && <div className="form-status" role="status" ref={revealDraft}>
           <p>Your enquiry is ready.</p>
           <div className="button-row">
-            <a href={waMessage(draft)} target="_blank" rel="noreferrer">Continue in WhatsApp</a>
-            <a href={`mailto:${email}?subject=Trip%20enquiry&body=${encodeURIComponent(draft)}`}>Send by email</a>
+            {/* Build private draft URLs only on demand, outside analytics' link tracking. */}
+            <button type="button" onClick={() => window.open(waMessage(draft), '_blank', 'noopener,noreferrer')}>
+              Continue in WhatsApp
+            </button>
+            <button type="button" onClick={() => window.location.assign(`mailto:${email}?subject=Trip%20enquiry&body=${encodeURIComponent(draft)}`)}>
+              Send by email
+            </button>
           </div>
         </div>}
       </form>
