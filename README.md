@@ -25,7 +25,7 @@ The contents of `out/` form the deployable site. The preview server binds to loo
 - `content/site.json` holds the migrated editorial content, tour dates, prices, FAQ answers and asset references. `content/import-report.json` records the original capture and exclusions. Edit the local content before rebuilding. The public site does not fetch from WordPress.
 - `public/media/` contains the original imagery resized to WebP, including the brand and affiliation marks. The REGO logo links to the partner website.
 - The trip planner prepares an enquiry with the selected package, travel month and contact details. Visitors choose WhatsApp or their email app to send the draft to the Skardu office. Existing bookings, submissions, comments and subscriber records require a separate data migration if needed.
-- Calendar listings and prices are from the public source. In particular, the K2 Base Camp card showed US$2,200 and its departure table showed US$2,100. The tour page asks visitors to confirm the departure year and price. The business needs to confirm current rates before launch.
+- The business confirmed US$2,200 per person for the standard 20-day K2 Base Camp Trek on 15 December 2026. Preserve this rate when importing older content. Departure years and seat availability still need confirmation from the Skardu office.
 
 ## Homepage trip planning
 

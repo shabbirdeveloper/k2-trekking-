@@ -58,12 +58,12 @@ const planning: Readonly<Partial<Record<string, TourPlanning>>> = {
     ],
   },
   'k2-base-camp-trek': {
-    summary: 'K2 Trekking & Expedition runs a 20-day guided K2 Base Camp trek from Islamabad through Skardu in Gilgit-Baltistan. The walking route begins at Askoli, follows the Baltoro Glacier to Concordia, then visits K2 Base Camp as a day hike. This itinerary returns via Askoli. The Gondogoro La crossing is a separate package.',
+    summary: 'The 20-day guided K2 Base Camp Trek costs US$2,200 per person and starts in Islamabad. Travel through Skardu to Askoli, then follow the Baltoro Glacier to Concordia. Visit K2 Base Camp on a day hike and return via Askoli. The Gondogoro La crossing is a separate package.',
     guides: ['/tours/k2-base-camp-trek-cost/', '/tours/pakistan-trekking-permit/', '/tours/concordia-k2-trek/'],
     faq: [
       { question: 'How many days does the K2 Base Camp package take?', answer: 'The published package runs for 20 days from Islamabad back to Islamabad. It includes the Skardu transfers, time to acclimatize at Paiju, the base camp visit and the return trek to Askoli.' },
       { question: 'When do trekkers reach Concordia and K2 Base Camp?', answer: 'The sample itinerary reaches Concordia on day 11 and visits K2 Base Camp on day 12. The K2 Base Camp visit is a day hike, with the actual schedule subject to conditions.' },
-      { question: 'How much does the K2 Base Camp Trek cost?', answer: 'Ask for a dated quote in US dollars for your group. Share your preferred dates and group size, and request a written breakdown of the confirmed price, permit arrangements and inclusions.' },
+      { question: 'How much does the K2 Base Camp Trek cost?', answer: 'The standard 20-day K2 Base Camp Trek costs US$2,200 per person. Send your dates and group size to our Skardu team to confirm availability and request a written breakdown of inclusions.' },
       { question: 'Can I add the Gondogoro La pass crossing?', answer: 'Yes. Choose the separate K2 Base Camp and Gondogoro La package to cross the pass and descend toward Hushe. The standard itinerary returns on the Baltoro side.' },
     ],
   },

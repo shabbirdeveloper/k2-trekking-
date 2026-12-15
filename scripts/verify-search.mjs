@@ -30,6 +30,18 @@ async function collectPages(directory = '') {
 await collectPages()
 assert(routes.has('/'), 'Build the site before running the search audit.')
 
+const baseCampTour = '/tour/k2-base-camp-trek/'
+const baseCampGuide = '/tours/k2-base-camp-trek-cost/'
+const baseCampPrice = 'US$2,200'
+const baseCampRate = `${baseCampPrice} per person`
+const home = routes.get('/')
+const card = home(`.tour-card:has(a[href="${baseCampTour}"]) .price`).first()
+verify(card.text().replace(/\s/g, '') === baseCampPrice, 'K2 Base Camp homepage price')
+const tourPage = routes.get(baseCampTour)
+const priceCells = tourPage('#departure tbody td[data-label="Price (USD)"]')
+verify(priceCells.length > 0 && priceCells.toArray().every(el => normalize(tourPage(el).text()) === baseCampPrice),
+  'K2 Base Camp departure prices must match the homepage')
+
 const sitemap = load(await read('sitemap.xml'), { xml: true })
 const sitemapIndex = load(await read('sitemap_index.xml'), { xml: true })
 const localSitemap = load(await read('local-sitemap.xml'), { xml: true })
@@ -94,6 +106,13 @@ function verifySchema(route, $) {
     }
   }
   if (isTour || expectedFaqRoutes.has(route)) verify(faqs.length > 0, `${route} missing FAQ data`)
+  if (route === baseCampTour || route === baseCampGuide) {
+    const intro = route === baseCampTour ? $('.trip-summary') : $('.article-body .rich-text p').first()
+    verify(normalize(intro.text()).includes(baseCampRate), `${route} per-person price in introduction`)
+    verify($('meta[name="description"]').attr('content')?.includes(baseCampRate), `${route} per-person price in metadata`)
+    verify(faqs.some(faq => faq.acceptedAnswer.text.includes(baseCampRate)), `${route} FAQ per-person price`)
+    verify(!/(?:\$\s*2,?100\b|\b2,?100\s*\$)/.test(visible), `${route} old K2 price still present`)
+  }
   if (route === '/tours/pakistan-trekking-permit/') verify(data.has('HowTo'), `${route} missing how-to data`)
   for (const question of faqs) {
     const answer = normalize(load(question.acceptedAnswer.text).text())
