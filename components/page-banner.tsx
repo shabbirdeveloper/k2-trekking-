@@ -12,7 +12,7 @@ export function PageBanner({ title, path, description, image = hero, parent, chi
 
   return (
     <section className="page-banner">
-      <PhotoImage className="backdrop" src={image} alt="" eager />
+      <PhotoImage className="backdrop" src={image} eager />
       <div className="wrap">
         <nav className="breadcrumb" aria-label="Breadcrumb">
           {ancestors.map(item => <Fragment key={item.path}>

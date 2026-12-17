@@ -2,16 +2,25 @@ import Image from 'next/image'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import { hero } from '../lib/contact'
-import { imageDimensions } from '../lib/images'
-import type { Guide, CardTour, Photo } from '../lib/site'
+import { imageDimensions, photoDescription } from '../lib/images'
+import type { Guide, CardTour } from '../lib/site'
 
 export function Arrow() {
   return <span aria-hidden="true" className="arrow">↗</span>
 }
 
-export function PhotoImage({ src, alt, eager = false, className = '' }: Photo & { eager?: boolean; className?: string }) {
+type PhotoProps = {
+  src: string
+  alt?: string
+  eager?: boolean
+  className?: string
+  'aria-hidden'?: boolean
+}
+
+export function PhotoImage({ src, alt, eager = false, className = '', 'aria-hidden': hidden }: PhotoProps) {
   const image = src || hero
-  return <Image className={className} src={image} alt={alt} {...imageDimensions(image)} preload={eager} loading={eager ? undefined : 'lazy'} />
+  return <Image className={className} src={image} alt={alt ?? photoDescription(image, '')} aria-hidden={hidden}
+    {...imageDimensions(image)} preload={eager} loading={eager ? undefined : 'lazy'} />
 }
 
 export function SectionHeading({ title, children, href, link }: {

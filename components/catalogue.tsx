@@ -27,7 +27,7 @@ function DestinationCard({ tour }: { tour: Destination }) {
   return (
     <article>
       <Link className="destination-card" href={tour.path} prefetch={false}>
-        <PhotoImage className="backdrop" src={tour.image} alt="" />
+        <PhotoImage className="backdrop" src={tour.image} aria-hidden />
         <span className="destination-type"><TripType category={tour.category} /></span>
         <h3>{tour.label}</h3>
         <div className="destination-facts">

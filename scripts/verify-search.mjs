@@ -39,9 +39,12 @@ const confirmed = new Map(source.tours.filter(tour => tour.confirmedPerPerson ||
 const hunza = '/tour/hunza-valley/'
 verify(confirmed.get(hunza)?.confirmedSeasonalRates && confirmed.get(hunza).price === 'US$1,150–1,300', 'Hunza seasonal range')
 const deployment = JSON.parse(await readFile('vercel.json', 'utf8'))
-for (const oldPath of ['/category/tours', '/category/tours/']) {
-  verify(deployment.redirects.some(r => r.source === oldPath && r.destination === '/blogs/' && r.statusCode === 301),
-    `${oldPath} Vercel archive redirect`)
+for (const [legacy, destination] of [['/category/tours', '/blogs/'], ['/destination/giligit-baltistan', '/tour/']]) {
+  verify(routes.has(destination), `Missing destination for ${legacy}`)
+  for (const source of [legacy, legacy + '/']) {
+    verify(deployment.redirects.some(r => r.source === source && r.destination === destination && r.statusCode === 301),
+      `${source} Vercel redirect`)
+  }
 }
 const home = routes.get('/')
 const card = home(`.tour-card:has(a[href="${baseCampTour}"]) .price`).first()
@@ -225,7 +228,12 @@ for (const [route, $] of routes) {
     const image = new URL(src, origin + route)
     if (image.origin === origin) pageImages.add(decodeURIComponent(image.pathname.slice(1)))
   }
-  verify(!$('img[alt=""]').toArray().some(el => !$(el).is('.backdrop, .brand img, .card-image img')), `${route} non-decorative image without alt`)
+  verify($('img').toArray().every(el => $(el).attr('alt')?.trim() || $(el).is('[aria-hidden="true"]')),
+    `${route} image without a description`)
+  verify($('.brand img').toArray().every(el => $(el).attr('alt')?.trim()), `${route} missing logo link text`)
+  if ($('.story-gallery').length) {
+    verify($('.story-gallery img:not([aria-hidden="true"])').length === 1, 'Only the current story photo should be announced')
+  }
   verify($('link[rel="preload"][as="image"]').length === 1, `${route} single image preload`)
   verifySchema(route, $)
   verify($('[id]').length === anchorsByRoute.get(route).size, `${route} duplicate anchor IDs`)

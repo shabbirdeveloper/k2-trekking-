@@ -40,7 +40,7 @@ export const metadata: Metadata = {
 function Brand() {
   return (
     <Link href="/" className="brand" aria-label={`${brand} home`}>
-      {site.logo ? <PhotoImage src={site.logo} alt="" /> : (
+      {site.logo ? <PhotoImage src={site.logo} alt={brand} /> : (
         <span><strong>{brand}</strong><small>Skardu, Pakistan</small></span>
       )}
     </Link>
@@ -61,7 +61,7 @@ function Header() {
 function Footer() {
   return (
     <footer className="site-footer" id="footer">
-      <PhotoImage className="backdrop" src="/media/broad-peak-base-camp-ab9cdc50c9.webp" alt="" />
+      <PhotoImage className="backdrop" src="/media/broad-peak-base-camp-ab9cdc50c9.webp" aria-hidden />
       <div className="wrap footer-inner">
         <div className="footer-about">
           <Brand />

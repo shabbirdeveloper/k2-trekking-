@@ -24,7 +24,7 @@ export function StoryGallery({ photos }: { photos: StoryPhoto[] }) {
       }}>
       {photos.map((photo, i) => (
         <PhotoImage key={photo.src} className={i === index ? 'backdrop is-current' : 'backdrop'}
-          src={photo.src} alt={i === index ? photo.alt : ''} />
+          src={photo.src} alt={photo.alt} aria-hidden={i !== index} />
       ))}
       <figcaption>
         <div aria-live="polite" aria-atomic="true">

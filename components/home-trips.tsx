@@ -53,7 +53,7 @@ function Departures({ trips, initialDate, schedule, choice, choose }: PlannerPro
 
   return (
     <section id="departures" className="departure-banner" aria-labelledby="departures-heading" tabIndex={-1}>
-      <PhotoImage className="backdrop" src="/media/alpine-departures.webp" alt="" />
+      <PhotoImage className="backdrop" src="/media/alpine-departures.webp" aria-hidden />
       <h2 id="departures-heading">Upcoming departures</h2>
       <p>Our Skardu team confirms dates, prices and available places.</p>
       <div className="departure-inputs">

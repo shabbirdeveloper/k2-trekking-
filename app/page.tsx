@@ -71,7 +71,7 @@ export default function Home() {
   return (
     <>
       <section className="home-hero">
-        <PhotoImage src={hero} alt="" className="backdrop" eager />
+        <PhotoImage src={hero} className="backdrop" eager />
         <div className="wrap hero-copy">
           <h1>Trek to K2 Base Camp</h1>
           <p>Journey through the Karakoram with experienced local guides.</p>
@@ -173,7 +173,7 @@ export default function Home() {
 
       <section className="section wrap home-faq" id="planning-faq" aria-labelledby="home-faq-heading">
         <div className="home-faq-intro">
-          <PhotoImage className="backdrop" src="/media/spantik-base-camp-087f3cb706.webp" alt="" />
+          <PhotoImage className="backdrop" src="/media/spantik-base-camp-087f3cb706.webp" aria-hidden />
           <h2 id="home-faq-heading">Plan your Karakoram trip</h2>
           <p>Answers from our Skardu team.</p>
         </div>

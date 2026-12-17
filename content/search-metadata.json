@@ -85,7 +85,7 @@
   "/tours/broad-peak-tour-blog/": {
     "heading": "Broad Peak Climbing Guide: Route, Camps and Preparation",
     "title": "Broad Peak Climbing Guide | Route, Camps and Preparation",
-    "description": "Read about the Broad Peak summit route in Pakistan’s Karakoram, the approach to base camp and the questions to ask before planning your climbing expedition.",
+    "description": "Explore the route to Broad Peak in Pakistan, from the approach to base camp to the summit climb. Find questions to ask before booking an expedition.",
     "modified": "2026-12-12"
   },
   "/tours/concordia-k2-trek/": {
@@ -110,7 +110,7 @@
     "modified": "2026-12-12"
   },
   "/tours/high-altitude-treks-pakistan/": {
-    "description": "Explore high-altitude treks in Pakistan, including K2 Base Camp and routes in the Karakoram. See how multi-day treks differ from valley hikes when planning.",
+    "description": "Compare high-altitude treks in Pakistan, including K2 Base Camp. Learn how the time, terrain and demands of a glacier trek differ from a valley hike.",
     "title": "High-Altitude Treks in Pakistan | Compare Karakoram Routes",
     "heading": "Choosing a High-Altitude Trek in Pakistan"
   },
@@ -131,7 +131,8 @@
   "/tours/is-pakistan-safe-for-tourists/": {
     "heading": "Is Pakistan Safe for Tourists? What Travelers Need to Know",
     "title": "Is Pakistan Safe for Tourists? Travel Planning Guide",
-    "modified": "2026-12-12"
+    "modified": "2026-12-12",
+    "description": "Planning a trip to Pakistan? Find official travel advisories, regional guidance for Gilgit-Baltistan and practical checks for your route before you go."
   },
   "/tours/k2-base-camp-trek-blog/": {
     "heading": "How to Prepare for the K2 Base Camp Trek in Pakistan",
@@ -151,7 +152,7 @@
   },
   "/tours/karakoram-trek-pakistan/": {
     "title": "Karakoram Trek Guide | Baltoro, Concordia & Gondogoro La",
-    "description": "Compare stages of a Karakoram trek in Pakistan from the Baltoro Glacier to K2 Base Camp and Gondogoro La. Learn what to consider when planning the route.",
+    "description": "Plan a Karakoram trek in Pakistan. Compare the stages along the Baltoro Glacier to K2 Base Camp and the onward crossing of Gondogoro La into Hushe.",
     "heading": "Karakoram Trek Routes from Askoli to K2 Base Camp"
   },
   "/tours/khosar-gang-expedition-blog/": {
@@ -171,7 +172,8 @@
   "/tours/nanga-parbat-base-camp-trek-blog/": {
     "heading": "Nanga Parbat Base Camp: Walking Distance and Elevation",
     "title": "Nanga Parbat Base Camp Trek | Distance & Elevation Guide",
-    "modified": "2026-12-12"
+    "modified": "2026-12-12",
+    "description": "Trace the route to Nanga Parbat Base Camp in Pakistan, from the drive along the Karakoram Highway to the trails beyond Fairy Meadows and the glacier."
   },
   "/tours/nanga-parbat-blog/": {
     "title": "Nanga Parbat Base Camp Trek Pakistan | Planning Your Trip",
@@ -213,21 +215,36 @@
     "modified": "2026-12-12"
   },
   "/tours/fairy-meadows-trek-blog/": {
-    "heading": "From Fairy Meadows to Nanga Parbat Base Camp"
+    "heading": "From Fairy Meadows to Nanga Parbat Base Camp",
+    "title": "Fairy Meadows Trek to Nanga Parbat Base Camp Guide"
   },
   "/tours/pastore-peak-expedition-blog/": {
-    "heading": "Pastore Peak Expedition and the Baltoro Approach"
+    "heading": "Pastore Peak Expedition and the Baltoro Approach",
+    "description": "See how a Pastore Peak climb fits into a Baltoro trek. Compare the route via K2 Base Camp and Gondogoro La with the standard base camp itinerary."
   },
   "/tours/thalay-la-trek-blog/": {
     "heading": "Thalay La Trek from Khaplu to Hushe Valley"
   },
   "/tours/kutwal-lake-trek-blog/": {
-    "heading": "Kutwal Lake Trek in Haramosh Valley in Seven Days"
+    "heading": "Kutwal Lake Trek in Haramosh Valley in Seven Days",
+    "description": "Follow a seven-day Kutwal Lake itinerary from Islamabad through Gilgit to Sassi. See where to stop in Iskere and when to visit the lake and glacier."
   },
   "/tours/spantik-base-camp-trek/": {
-    "heading": "Spantik Base Camp Trek to the Foot of Golden Peak"
+    "heading": "Spantik Base Camp Trek to the Foot of Golden Peak",
+    "description": "Plan the Spantik Base Camp trek in Pakistan. Follow the route to the foot of Golden Peak and see how the daily stages fit together in the Karakoram.",
+    "title": "Spantik Base Camp Trek | Golden Peak Route in Pakistan"
   },
   "/tours/gondogoro-la-pass-trek/": {
-    "heading": "K2 Base Camp and Gondogoro La Pass Itinerary"
+    "heading": "K2 Base Camp and Gondogoro La Pass Itinerary",
+    "title": "Gondogoro La Pass Trek via K2 Base Camp | Route Guide"
+  },
+  "/tour/kutwal-lake-trek-haramosh-valley-07-days/": {
+    "description": "Plan a seven-day Kutwal Lake trek in Haramosh Valley. Check the route to the glacial lake beneath Haramosh Peak, departure dates and included services."
+  },
+  "/tour/trango-towers-expedition/": {
+    "description": "Compare Great Trango and Nameless Tower in Pakistan. Review the approach from Skardu, the expedition itinerary and permit support for your climb."
+  },
+  "/tour/thalay-la-trek/": {
+    "description": "Follow the seven-day Thalay La trek from Khaplu to Hushe Valley across a 4,570 m pass. Check the route, sample departure dates and included services."
   }
 }
