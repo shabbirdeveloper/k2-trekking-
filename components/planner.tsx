@@ -92,6 +92,7 @@ export function TripPlanner({ id = 'plan', tours, months, selected = '', expande
           <label>Additional questions<textarea name="question" rows={3} maxLength={1500} placeholder="Tell us about your plans" /></label>
         </> : <div className="form-pair">{monthField}{tourField}</div>}
         <button className="button button-dark" type="submit">Plan My Trek <span aria-hidden="true">↗</span></button>
+        <p className="form-hint"><a href="/booking-policy/" target="_blank" rel="noopener noreferrer"><u>Booking, payment and refund policy</u> (opens in a new tab)</a></p>
         {!draft && !error && <p className="form-hint">Prepare an enquiry to send by WhatsApp or email.</p>}
         {draft && <div className="form-status" role="status" ref={revealDraft}>
           <p>Your enquiry is ready.</p>

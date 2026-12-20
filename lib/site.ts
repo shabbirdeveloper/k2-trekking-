@@ -77,7 +77,7 @@ const displayMonth = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'nu
 export const travelMonths = Array.from({ length: 25 }, (_, i) => displayMonth.format(
   new Date(Date.UTC(buildDate.getUTCFullYear(), buildDate.getUTCMonth() + i, 1)),
 ))
-export const corePaths = ['/tour/', '/blogs/', '/gallery/', '/contact-us/', '/about-us/']
+export const corePaths = ['/booking-policy/', '/tour/', '/blogs/', '/gallery/', '/contact-us/', '/about-us/']
 export const archivedPaths = [
   ...new Set([...site.archivePaths, '/tour-type/trekking/', '/tour-type/expedition/', '/tour-type/tour/', '/category/tours/']),
 ]

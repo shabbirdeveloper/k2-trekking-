@@ -93,6 +93,7 @@ function Footer() {
           <h2>Company</h2>
           <Link href="/about-us/">About us</Link>
           <Link href="/blogs/">Blog</Link>
+          <Link href="/booking-policy/">Booking &amp; refund policy</Link>
           <Link href="/gallery/">Gallery</Link>
           <Link href="/contact-us/">Contact us</Link>
         </nav>

@@ -1,0 +1,42 @@
+.booking-policy .page-banner h1 {
+  font-size: clamp(2rem, 4vw, 4.15rem);
+  max-width: 27ch;
+  text-wrap: balance;
+}
+.booking-policy .article-grid aside { top: 7rem; }
+.policy-index {
+  display: grid;
+  padding: 1.25rem;
+  background: var(--white);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+}
+.policy-index strong { margin-bottom: .5rem; }
+.policy-index a { padding: .65rem 0; color: var(--rust); font-weight: 600; font-size: .93rem; }
+.policy-index a + a { border-top: 1px solid var(--line); }
+.policy-index a:hover { text-decoration: underline; }
+.booking-policy article section {
+  scroll-margin-top: 7rem;
+  margin-top: 2.25rem;
+  border-top: 1px solid var(--line);
+  padding-top: 2rem;
+}
+.booking-policy .policy-schedule {
+  display: table;
+  table-layout: fixed;
+  width: 100%;
+  text-align: left;
+  font-size: .94em;
+}
+.policy-schedule caption { text-align: left; font-weight: 700; margin-bottom: .55rem; }
+.booking-policy .policy-schedule th, .booking-policy .policy-schedule td { min-width: 0; text-align: center; }
+.booking-policy .policy-schedule :is(th,td) { vertical-align: middle; padding: .85rem clamp(.2rem, 1vw, .9rem); }
+.booking-policy .policy-schedule thead th { background: var(--navy); color: white; }
+.policy-schedule td { background: var(--white); }
+@media (max-width: 480px) {
+  .booking-policy .policy-schedule { font-size: .84rem; line-height: 1.5; }
+}
+@media (max-width: 960px) {
+  .booking-policy .article-grid { grid-template-columns: minmax(0, 1fr); }
+  .booking-policy .article-grid aside { position: static; }
+}

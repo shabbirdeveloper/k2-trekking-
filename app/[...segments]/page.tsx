@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
+import { BookingPolicy } from '../../components/booking-policy'
 import { AboutPage } from '../../components/about-page'
 import { JsonLd } from '../../components/json-ld'
 import { EmailIcon, LocationIcon, PhoneIcon } from '../../components/contact-icons'
@@ -59,6 +60,9 @@ const pathname = (segments: string[]) => `/${segments.join('/')}/`
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const path = pathname((await params).segments)
+  if (path === '/booking-policy/') return meta(path,
+    'Booking, Payment & Refund Policy | K2 Trekking Pakistan',
+    'Read the booking terms for K2 Trekking and Expedition in Pakistan, including advance payments, balance options, cancellation charges and refund timing.')
   if (mountainPaths.includes(path)) return mountainMetadata(path)
   const item = toursByPath.get(path) || guidesByPath.get(path)
   if (item) return meta(path, item.seoTitle || item.title, item.description, item.image || hero)
@@ -315,6 +319,7 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
 
 export default async function SitePage({ params }: PageProps) {
   const path = pathname((await params).segments)
+  if (path === '/booking-policy/') return <BookingPolicy />
   if (mountainPaths.includes(path)) return <MountainPage path={path} />
   const tour = toursByPath.get(path)
   if (tour) return <TourPage tour={tour} />
