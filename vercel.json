@@ -11,6 +11,9 @@
       ]
     }
   ],
+  "rewrites": [
+    { "source": "/openai-business-profile-f853d59be3617707b75647bb44cac68d45dccd84cc2f05ad7fefd972ef8e27e3.html", "destination": "/openai-business-profile-f853d59be3617707b75647bb44cac68d45dccd84cc2f05ad7fefd972ef8e27e3/" }
+  ],
   "redirects": [
     { "source": "/destination/giligit-baltistan", "destination": "/tour/", "statusCode": 301 },
     { "source": "/destination/giligit-baltistan/", "destination": "/tour/", "statusCode": 301 },
