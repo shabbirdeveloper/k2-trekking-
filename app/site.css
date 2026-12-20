@@ -1823,3 +1823,7 @@ button.text-link { background: transparent; border: 0; padding: 0; }
   .nangma-stages { grid-template-columns: 1fr; gap: .6rem; }
   .nangma-stages figure { max-width: 26rem; margin: 0 auto 1.5rem; }
 }
+
+.planner .enquiry-trap { display: none; }
+.form-status .email-recipient { overflow-wrap: anywhere; }
+.form-status button:disabled { opacity: .7; cursor: wait; }

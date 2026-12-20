@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import { SubmitEnquiry } from './submit-enquiry'
-import { email, waMessage } from '../lib/contact'
+import { EnquiryActions } from './enquiry-actions'
 
 type FieldError = { field: 'name' | 'contact'; message: string }
 
@@ -76,6 +76,7 @@ export function TripPlanner({ id = 'plan', tours, months, selected = '', expande
     <section className="planner" id={id} aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`}>Plan your trek</h2>
       <form onSubmit={submit} onChange={clearFeedback}>
+        <input className="enquiry-trap" name="company" aria-hidden="true" tabIndex={-1} autoComplete="off" />
         <div className="form-pair">
           <label>Name<input name="name" autoComplete="name" placeholder="Your name" maxLength={100} required
             aria-invalid={error?.field === 'name' || undefined} aria-describedby={error?.field === 'name' ? errorId : undefined} /></label>
@@ -97,15 +98,7 @@ export function TripPlanner({ id = 'plan', tours, months, selected = '', expande
         {draft && <div className="form-status" role="status" ref={revealDraft}>
           <p>Your enquiry is ready.</p>
           <SubmitEnquiry />
-          <div className="button-row">
-            {/* Build private draft URLs only on demand, outside analytics' link tracking. */}
-            <button type="button" onClick={() => window.open(waMessage(draft), '_blank', 'noopener,noreferrer')}>
-              Continue in WhatsApp
-            </button>
-            <button type="button" onClick={() => window.location.assign(`mailto:${email}?subject=Trip%20enquiry&body=${encodeURIComponent(draft)}`)}>
-              Send by email
-            </button>
-          </div>
+          <EnquiryActions draft={draft} />
         </div>}
       </form>
     </section>

@@ -14,13 +14,14 @@
     "pretypecheck": "npm run assets:search",
     "typecheck": "tsc --noEmit",
     "verify:mountains": "node scripts/verify-mountains.mjs",
-    "test": "node --test scripts/trip-search.test.mjs scripts/supabase-blog.test.mjs"
+    "test": "node --test scripts/trip-search.test.mjs scripts/supabase-blog.test.mjs scripts/enquiry-mail.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/montserrat": "5.3.1",
     "@fontsource/poppins": "5.3.1",
     "html-react-parser": "6.1.12",
     "next": "16.5.1",
+    "nodemailer": "10.6.8",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
