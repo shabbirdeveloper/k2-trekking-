@@ -145,6 +145,7 @@ summary::-webkit-details-marker { display: none; }
   font-weight: 540;
   transition: color .2s ease, background-color .2s ease, border-color .2s ease, padding-inline-start .24s var(--menu-ease);
 }
+.desktop-nav a[aria-current] { color: #ffbe89; }
 .mobile-nav nav a + a { margin-top: .12rem; }
 .mobile-nav nav a::after {
   content: '';
@@ -157,7 +158,7 @@ summary::-webkit-details-marker { display: none; }
   transform: translateX(-4px) rotate(45deg);
   transition: opacity .2s ease, transform .24s var(--menu-ease);
 }
-.mobile-nav nav a[aria-current="page"] { color: #ffbe89; background-color: #f08b431c; border-color: #f08b4355; }
+.mobile-nav nav a[aria-current] { color: #ffbe89; background-color: #f08b431c; border-color: #f08b4355; }
 .mobile-nav nav a:is(:hover, :focus-visible) {
   color: #ffbe89;
   background-color: #f08b4326;
@@ -165,7 +166,7 @@ summary::-webkit-details-marker { display: none; }
   padding-inline-start: 1rem;
 }
 .mobile-nav nav a:focus-visible { outline-color: #ffc28e; outline-offset: -2px; }
-.mobile-nav nav a:is(:hover, :focus-visible, [aria-current="page"])::after { opacity: 1; transform: translateX(0) rotate(45deg); }
+.mobile-nav nav a:is(:hover, :focus-visible, [aria-current])::after { opacity: 1; transform: translateX(0) rotate(45deg); }
 .mobile-nav[open] nav a { animation: mobile-menu-item-in .24s var(--menu-ease) both; animation-delay: var(--reveal-delay, 0ms); }
 .mobile-nav nav a:nth-child(2) { --reveal-delay: 18ms; }
 .mobile-nav nav a:nth-child(3) { --reveal-delay: 36ms; }
@@ -1807,4 +1808,18 @@ button.text-link { background: transparent; border: 0; padding: 0; }
   .mobile-nav[open] nav, .mobile-nav[open] nav a { animation: none; }
   .partner-clip { overflow-x: auto; }
   .partner-group[aria-hidden] { display: none; }
+}
+
+/* Nangma Valley walking stages */
+.nangma-stages { display: grid; grid-template-columns: 1.35fr 1fr; gap: 2rem; align-items: start; }
+.nangma-stages ol { list-style: decimal-leading-zero; padding-left: 2rem; }
+.nangma-stages li::marker { color: var(--rust); font-weight: 700; }
+.nangma-stages li + li { margin-top: 1.1rem; }
+.nangma-stages li { padding-left: .35rem; }
+.nangma-stages strong { display: block; line-height: 1.4; margin-bottom: .25rem; }
+.nangma-stages figure { margin: 0; }
+.nangma-stages figure img { width: 100%; margin-top: 0; border-radius: 1rem; }
+@media (max-width: 1060px) {
+  .nangma-stages { grid-template-columns: 1fr; gap: .6rem; }
+  .nangma-stages figure { max-width: 26rem; margin: 0 auto 1.5rem; }
 }

@@ -1,7 +1,9 @@
 import type { Metadata } from 'next'
+import published from '../content/generated-blog-posts.json'
 import imported from '../content/site.json'
 import searchMetadata from '../content/search-metadata.json'
 import { brand, hero } from './contact'
+import { mountainPaths, peakByPath } from './mountains'
 
 export type Photo = { src: string; alt: string }
 export type FAQ = { question: string; answer: string }
@@ -47,7 +49,7 @@ export { hero }
 export const tours: Tour[] = site.tours
 type SearchCopy = { title?: string; description?: string; heading?: string; modified?: string }
 const metadataByPath: Readonly<Partial<Record<string, SearchCopy>>> = searchMetadata
-export const guides: Guide[] = site.guides.map(guide => {
+export const guides: Guide[] = [...published as Guide[], ...site.guides].map(guide => {
   const copy = metadataByPath[guide.path]
   return {
     ...guide,
@@ -79,7 +81,7 @@ export const corePaths = ['/tour/', '/blogs/', '/gallery/', '/contact-us/', '/ab
 export const archivedPaths = [
   ...new Set([...site.archivePaths, '/tour-type/trekking/', '/tour-type/expedition/', '/tour-type/tour/', '/category/tours/']),
 ]
-export const allPaths = ['/', ...new Set([...corePaths, ...archivedPaths, ...toursByPath.keys(), ...guidesByPath.keys()])]
+export const allPaths = ['/', ...new Set([...corePaths, ...archivedPaths, ...toursByPath.keys(), ...guidesByPath.keys(), ...mountainPaths])]
 export const legacyGuideArchive = '/category/tours/'
 
 export function meta(path: string, fallbackTitle: string, fallbackDescription: string, image = hero): Metadata {
@@ -87,6 +89,7 @@ export function meta(path: string, fallbackTitle: string, fallbackDescription: s
   const legacy = path === legacyGuideArchive
   const canonical = new URL(legacy ? '/blogs/' : path, origin)
   const guide = guidesByPath.get(path)
+  const peak = peakByPath.get(path)
   const shareImage = {
     url: new URL(`/social/${image.split('/').pop()?.replace(/\.webp$/, '.jpg')}`, origin),
     width: 1200,
@@ -99,7 +102,7 @@ export function meta(path: string, fallbackTitle: string, fallbackDescription: s
     robots: { index: !noIndex && !legacy, follow: !noIndex },
     openGraph: {
       title, description, siteName: brand, url: canonical, images: [shareImage], locale: 'en_US',
-      ...(guide ? { type: 'article', publishedTime: guide.date || undefined, modifiedTime: guide.modified || undefined } : { type: 'website' }),
+      ...(guide || peak ? { type: 'article', publishedTime: guide?.date || undefined, modifiedTime: peak?.revised || guide?.modified || undefined } : { type: 'website' }),
     },
     twitter: { card: 'summary_large_image', title, description, images: [shareImage] },
   }

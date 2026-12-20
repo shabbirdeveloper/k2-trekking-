@@ -23,7 +23,7 @@ const links = [
   { text: 'Contact', href: '/contact-us/' },
   { text: 'Gallery', href: '/gallery/' },
   {
-    text: 'Travel guides', href: '/blogs/',
+    text: 'Blog', href: '/blogs/',
     shortcut: <svg aria-hidden="true" viewBox="0 0 24 24">
       <path d="M12 6c-3-2-6-2.5-10-1.5v14c4-1 7-.5 10 1.5 3-2 6-2.5 10-1.5v-14C18 3.5 15 4 12 6Zm0 0v14" />
     </svg>,
@@ -32,6 +32,13 @@ const links = [
 
 function useNavigationPath() {
   return usePathname().replace(/\/?$/, '/')
+}
+
+function currentLink(pathname: string, href: string) {
+  if (pathname === href) return 'page'
+  // New articles and the original /tours/ guides share the same blog index.
+  if (href === '/blogs/' && (pathname.startsWith('/blogs/') || pathname.startsWith('/tours/'))) return 'location'
+  return undefined
 }
 
 export function SiteNavigation() {
@@ -55,7 +62,7 @@ export function SiteNavigation() {
   }, [])
 
   const navLinks = links.map(({ text, href }) => (
-    <a href={href} key={href} aria-current={pathname === href ? 'page' : undefined}>{text}</a>
+    <a href={href} key={href} aria-current={currentLink(pathname, href)}>{text}</a>
   ))
 
   return (
@@ -106,8 +113,7 @@ export function MobileTripBar() {
     <nav ref={bar} className="trip-bar" aria-label="Trip shortcuts">
       {links.map(({ text, href, shortcut }) => {
         if (!shortcut) return null
-        const section = href === '/blogs/' ? '/tours/' : href
-        const current = pathname === href ? 'page' : pathname.startsWith(section) ? 'location' : undefined
+        const current = currentLink(pathname, href) ?? (pathname.startsWith(href) ? 'location' : undefined)
         return (
           <a key={href} href={href} aria-current={current}>
             {shortcut}

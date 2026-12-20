@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next'
+import { editionFor } from '../lib/mountains'
 import { allPaths, guides, guidesByPath, legacyGuideArchive, noIndex, origin, tours, toursByPath } from '../lib/site'
 
 export const dynamic = 'force-static'
@@ -21,10 +22,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
     const tour = toursByPath.get(path)
     const guide = guidesByPath.get(path)
     const modified = tour?.modified || guide?.modified || guide?.date
-    const timestamp = modified ? Date.parse(modified) : collectionDates[path]
+    const timestamp = Math.max(collectionDates[path] || 0, latestDate([modified ?? '', editionFor(path) ?? '']) || 0)
     return {
       url: origin + path,
-      lastModified: Number.isFinite(timestamp) ? new Date(timestamp) : undefined,
+      lastModified: timestamp > 0 ? new Date(timestamp) : undefined,
     }
   })
 }

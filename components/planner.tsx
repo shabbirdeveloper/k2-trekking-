@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, type FormEvent } from 'react'
+import { SubmitEnquiry } from './submit-enquiry'
 import { email, waMessage } from '../lib/contact'
 
 type FieldError = { field: 'name' | 'contact'; message: string }
@@ -94,6 +95,7 @@ export function TripPlanner({ id = 'plan', tours, months, selected = '', expande
         {!draft && !error && <p className="form-hint">Prepare an enquiry to send by WhatsApp or email.</p>}
         {draft && <div className="form-status" role="status" ref={revealDraft}>
           <p>Your enquiry is ready.</p>
+          <SubmitEnquiry />
           <div className="button-row">
             {/* Build private draft URLs only on demand, outside analytics' link tracking. */}
             <button type="button" onClick={() => window.open(waMessage(draft), '_blank', 'noopener,noreferrer')}>

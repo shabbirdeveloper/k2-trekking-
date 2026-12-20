@@ -1,6 +1,8 @@
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { publishedGuides } from './supabase-blog.mjs'
+import nangmaValley from '../content/nangma-valley.mjs'
 import sharp from 'sharp'
 
 const project = fileURLToPath(new URL('../', import.meta.url))
@@ -8,6 +10,13 @@ const media = path.join(project, 'public', 'media')
 const social = path.join(project, 'public', 'social')
 const content = path.join(project, 'content')
 const site = JSON.parse(await readFile(path.join(content, 'site.json'), 'utf8'))
+for (const file of ['.env.local', '.env']) {
+  try { process.loadEnvFile(path.join(project, file)) } catch (error) { if (error.code !== 'ENOENT') throw error }
+}
+const localPosts = [nangmaValley]
+const reservedPaths = [...site.guides, ...localPosts].map(guide => guide.path)
+const posts = [...await publishedGuides(process.env, reservedPaths), ...localPosts]
+await writeFile(path.join(content, 'generated-blog-posts.json'), JSON.stringify(posts, null, 2) + '\n')
 const images = (await readdir(media)).filter(file => file.endsWith('.webp')).sort()
 const sizes = Object.fromEntries(await Promise.all(images.map(async file => {
   const { width, height } = await sharp(path.join(media, file)).metadata()
@@ -16,10 +25,19 @@ const sizes = Object.fromEntries(await Promise.all(images.map(async file => {
 
 const shareCovers = new Set([
   '/media/karakoram-hero.webp',
-  ...[...site.tours, ...site.guides].map(({ image }) => image).filter(Boolean),
+  ...[...site.tours, ...site.guides, ...posts].map(({ image }) => image).filter(Boolean),
 ])
 
 await mkdir(social, { recursive: true })
+const peaks = JSON.parse(await readFile(path.join(content, 'mountains.json'), 'utf8'))
+const directoryCover = peaks.find(p => p.slug === 'k2' && p.status === 'published')?.extra[0]
+if (!directoryCover) throw new Error('Missing K2 directory cover')
+for (const { photo, status } of [...peaks, { status: 'published', photo: directoryCover }]) {
+  if (status !== 'published') continue
+  const original = path.join(project, 'public', 'mountains', photo.asset + '-' + photo.widths.at(-1) + '.webp')
+  await sharp(original).resize(1200, 630, { fit: 'contain', background: '#0b1c27' })
+    .jpeg({ quality: 85 }).toFile(path.join(social, photo.asset + '.jpg'))
+}
 for (const image of shareCovers) {
   if (!sizes[image]) throw new Error(`Missing share image: ${image}`)
   const filename = path.posix.basename(image)

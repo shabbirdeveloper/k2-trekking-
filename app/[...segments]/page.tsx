@@ -16,6 +16,9 @@ import { brand, email, location, maps, phoneLabel, telephone, waMessage, whatsap
 import { destinationCard } from '../../content/destinations'
 import { planningForGuide } from '../../content/guide-planning'
 import { planningForTour } from '../../content/tour-planning'
+import { MountainFeature, MountainPage, MountainReturns, mountainMetadata } from '../../components/mountain-guides'
+import { mountainPaths } from '../../lib/mountains'
+import '../mountains.css'
 
 type PageProps = { params: Promise<{ segments: string[] }> }
 
@@ -56,6 +59,7 @@ const pathname = (segments: string[]) => `/${segments.join('/')}/`
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const path = pathname((await params).segments)
+  if (mountainPaths.includes(path)) return mountainMetadata(path)
   const item = toursByPath.get(path) || guidesByPath.get(path)
   if (item) return meta(path, item.seoTitle || item.title, item.description, item.image || hero)
   const entry = info[path as InfoPath]
@@ -101,6 +105,7 @@ function TourPage({ tour }: { tour: Tour }) {
             </div>}
           </section>
 
+          <MountainReturns path={tour.path} />
           <section id="departure">
             <h2>Departures and costs</h2>
             {tour.confirmedPerPerson && <p className="standard-rate">The standard rate is <strong>{tour.price} per person</strong>.</p>}
@@ -194,6 +199,7 @@ function Article({ guide }: { guide: Guide }) {
             <p><Link href={planning.next.href} prefetch={false}>{planning.next.label}</Link></p>
           </div>}
           <RichText html={guide.content} />
+          <MountainReturns path={guide.path} />
           <Link href="/blogs/" className="text-link">All travel guides <Arrow /></Link>
         </article>
       </div>
@@ -237,6 +243,7 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
     const otherGuides = guides.filter(guide => !featuredPaths.has(guide.path))
     return <>
       <PageBanner title={title} path={path} description={description} />
+      <MountainFeature />
       <div className="section wrap guide-library">
         <section aria-labelledby="featured-guides-heading">
           <h2 id="featured-guides-heading">Start planning</h2>
@@ -308,6 +315,7 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
 
 export default async function SitePage({ params }: PageProps) {
   const path = pathname((await params).segments)
+  if (mountainPaths.includes(path)) return <MountainPage path={path} />
   const tour = toursByPath.get(path)
   if (tour) return <TourPage tour={tour} />
   const guide = guidesByPath.get(path)

@@ -92,7 +92,7 @@ function Footer() {
         <nav aria-label="Company">
           <h2>Company</h2>
           <Link href="/about-us/">About us</Link>
-          <Link href="/blogs/">Travel guides</Link>
+          <Link href="/blogs/">Blog</Link>
           <Link href="/gallery/">Gallery</Link>
           <Link href="/contact-us/">Contact us</Link>
         </nav>
