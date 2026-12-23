@@ -271,7 +271,8 @@ button.text-link { background: transparent; border: 0; padding: 0; }
   .trail-viewport { scroll-behavior: smooth; }
 }
 .trail-map { position: relative; min-width: 41rem; aspect-ratio: 3; background: #ebe1c9; }
-.trail-map > img, .trail-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.responsive-photo { display: contents; }
+.trail-map img, .trail-map > svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .trail-map > svg path { transition: stroke-dashoffset .45s ease; }
 .trail-stop {
   position: absolute;
@@ -1175,12 +1176,20 @@ button.text-link { background: transparent; border: 0; padding: 0; }
 .empty, .error-page { min-height: 25vh; }
 .error-page p { margin-top: .72rem; }
 .gallery-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(.7rem, 1.7vw, 1.3rem); }
-.gallery-tile { border: none; padding: 0; background: var(--navy); aspect-ratio: 1.45; border-radius: 4px; overflow: hidden; }
+.gallery-grid figure { margin: 0; min-width: 0; }
+.gallery-grid figcaption { margin: .6rem 0 1rem; line-height: 1.5; font-size: .92rem; }
+.gallery-tile { display: block; width: 100%; border: none; padding: 0; background: var(--navy); aspect-ratio: 1.45; border-radius: 14px; overflow: hidden; }
+.planning-notes { display:grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.7fr); gap:clamp(2rem,5vw,6rem); border-top:1px solid #cfc8ba; padding-block:clamp(2rem,5vw,5rem); }
+.planning-notes h2 { font-size:clamp(1.55rem,2.7vw,2.5rem); text-wrap:balance; }
+.planning-notes p { margin:0; max-width:72ch; line-height:1.8; }
+.planning-notes p + p { margin-top:1.1em; }
+.planning-notes a { text-decoration:underline; text-underline-offset:3px; font-weight:600; }
+@media(max-width:800px) { .planning-notes { grid-template-columns:1fr; gap:1rem; } }
 .gallery-tile img { width: 100%; height: 100%; object-fit: cover; transition: transform .3s; }
 .gallery-tile:hover img { transform: scale(1.045); }
 .lightbox { max-width: min(93vw, 1040px); max-height: 94dvh; border: 1px solid #ffffff5e; border-radius: 4px; padding: .55rem; background: var(--night); color: white; }
 .lightbox::backdrop { background: #081720cf; }
-.lightbox > img { max-height: 79dvh; object-fit: contain; }
+.lightbox img { max-height: 79dvh; object-fit: contain; }
 .lightbox-controls { display: flex; gap: .42rem; align-items: center; padding-bottom: .45rem; }
 .lightbox-controls button { padding: 0 .45rem; min-width: 42px; min-height: 38px; border: 1px solid #fff9; background: transparent; color: white; border-radius: 3px; }
 .lightbox-controls button:last-child { margin-left: auto; }

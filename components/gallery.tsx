@@ -17,12 +17,15 @@ export function Gallery({ photos }: { photos: Photo[] }) {
       <div className="gallery-grid">
         {photos.map(({ src, alt }, i) => {
           const description = photoDescription(src, alt)
-          return <button type="button" className="gallery-tile" key={src} aria-label={description ? `Open photo: ${description}` : `Open photo ${i + 1}`} onClick={() => {
-            setIndex(i)
-            dialog.current?.showModal()
-          }}>
-            <PhotoImage src={src} alt={description} />
-          </button>
+          return <figure key={src}>
+            <button type="button" className="gallery-tile" aria-label={description ? `Open photo: ${description}` : `Open photo ${i + 1}`} onClick={() => {
+              setIndex(i)
+              dialog.current?.showModal()
+            }}>
+              <PhotoImage src={src} alt={description} sizes="(max-width: 760px) 46vw, 440px" />
+            </button>
+            <figcaption>{description}</figcaption>
+          </figure>
         })}
       </div>
       <dialog ref={dialog} className="lightbox" aria-label="Expedition photos" onKeyDown={event => {

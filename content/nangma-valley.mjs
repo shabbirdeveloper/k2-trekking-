@@ -63,7 +63,7 @@ export default {
   path: '/blogs/nangma-valley/',
   title: 'Nangma Valley Trek in Pakistan',
   seoTitle: 'Nangma Valley Trek in Pakistan | Route, Camps and Season',
-  description: 'Plan the Nangma Valley trek from Skardu via Khaplu and Kanday. Compare three or four walking days, meadow camps and the optional Amin Brakk Base Camp hike.',
+  description: 'Trek to Nangma Valley from Skardu via Khaplu and Kanday. Compare three or four days on foot, meadow camps and an extra Amin Brakk Base Camp hike.',
   image: '/media/kanday-village-nangma-valley.webp',
   date: '2026-12-20',
   modified: '2026-12-20',

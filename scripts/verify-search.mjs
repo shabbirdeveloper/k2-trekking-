@@ -66,6 +66,7 @@ const titles = new Set()
 const descriptions = new Set()
 const socialImages = new Set()
 const pageImages = new Set()
+const sourceWidths = new Map()
 const graphCounts = new Map()
 const expectedFaqRoutes = new Set(['/', '/tours/pakistan-trekking-permit/', '/tours/trango-towers-tour/', '/tours/k2-base-camp-trek-cost/', '/tours/is-pakistan-safe-for-tourists/'])
 const linksByRoute = new Map()
@@ -225,6 +226,19 @@ for (const [route, $] of routes) {
   verify(headings.every((level, index) => index === 0 || level <= headings[index - 1] + 1), `${route} heading hierarchy`)
   verify(!$('img:not([width]), img:not([height]), img:not([alt])').length, `${route} image dimensions and alt`)
   verify(!$('img:not([data-nimg])').length, `${route} Next.js images`)
+  verify(!$('a[href="https://visitgilgitbaltistan.gov.pk/pages/news/47"]').length, `${route} unavailable permit advisory`)
+  for (const el of $('picture source[srcset]').toArray()) {
+    for (const candidate of el.attribs.srcset.split(',')) {
+      const [src, descriptor] = candidate.trim().split(/\s+/)
+      const url = new URL(src,origin + route)
+      if (url.origin !== origin) continue
+      const file = decodeURIComponent(url.pathname.slice(1))
+      verify(/^\d+w$/.test(descriptor), `${route} missing responsive width for ${file}`)
+      const width = parseInt(descriptor,10)
+      verify(!sourceWidths.has(file) || sourceWidths.get(file) === width, `${file} conflicting widths`)
+      sourceWidths.set(file,width)
+    }
+  }
   for (const el of $('img').toArray()) {
     const src = $(el).attr('src')
     if (!src) {
@@ -290,10 +304,14 @@ for (const filename of filesLinked) {
   verify(info?.isFile(), `Missing internal link target ${filename}`)
 }
 
-const checkedImages = new Set([...pageImages, ...socialImages])
+const checkedImages = new Set([...pageImages, ...socialImages, ...sourceWidths.keys()])
 for (const filename of checkedImages) {
   const info = await stat(path.join(output, filename)).catch(() => null)
   verify(info?.isFile(), `Missing exported image ${filename}`)
+  if (info && sourceWidths.has(filename)) {
+    const {width} = await sharp(path.join(output,filename)).metadata()
+    verify(width === sourceWidths.get(filename), `${filename} incorrect responsive width`)
+  }
   if (info) verify(info.size < 1_000_000, `${filename} weighs ${info.size} bytes. Keep images below 1 MB.`)
 }
 

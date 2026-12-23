@@ -10,6 +10,7 @@ import { Accordion, articleMarkup, RichText } from '../../components/rich-text'
 import { Arrow, PhotoImage, SectionHeading, TourCard } from '../../components/ui'
 import { Catalogue } from '../../components/catalogue'
 import { Gallery } from '../../components/gallery'
+import { PlanningNotes } from '../../components/planning-notes'
 import { TripPlanner } from '../../components/planner'
 import { allPaths, catalog, formatDate, guides, guidesByPath, hero, legacyGuideArchive, meta, site, tourOptions, toursByPath, travelMonths, type Guide, type Tour } from '../../lib/site'
 import { agencyPageSnippet, articleSnippet, faqSnippet, howToSnippet, listSnippet, packageSnippet, serviceSnippet, tourSnippet } from '../../lib/structured-data'
@@ -230,6 +231,7 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
           )}</nav>
           <Catalogue tours={items} />
         </section>
+        <PlanningNotes path={path} />
         <JsonLd value={listSnippet(title, items)} />
         {chosen.category && <JsonLd value={serviceSnippet(path, title, description)} />}
       </div>
@@ -275,7 +277,7 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
 
   if (path === '/gallery/') {
     const photos = [...new Map([...site.gallery, ...catalog.slice(0, 14).filter(tour => tour.image).map(tour => ({ src: tour.image, alt: tour.title }))].map(photo => [photo.src, photo])).values()]
-    return <><PageBanner title={title} path={path} description={description} /><section className="section wrap"><Gallery photos={photos} /></section></>
+    return <><PageBanner title={title} path={path} description={description} /><section className="section wrap"><Gallery photos={photos} /></section><PlanningNotes path={path} /></>
   }
 
   if (path === '/about-us/') {
@@ -313,6 +315,7 @@ function IndexPage({ path, title, description }: { path: InfoPath; title: string
       </section>
       <TripPlanner tours={tourOptions} months={travelMonths} expanded />
     </div>
+    <PlanningNotes path={path} />
     <JsonLd value={agencyPageSnippet(path, title, description)} />
   </>
 }

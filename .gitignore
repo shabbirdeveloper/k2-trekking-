@@ -9,5 +9,7 @@ content/generated-blog-posts.json
 content/generated-departures.json
 *.log
 content/generated-image-sizes.json
+content/generated-responsive.json
+public/responsive/
 public/social/
 .mountain-originals/

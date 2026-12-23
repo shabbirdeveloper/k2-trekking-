@@ -11,7 +11,7 @@ import { MountainDirectory } from './mountain-directory'
 const travel = { title: 'Travel Guides', path: '/blogs/' }
 const root = { title: mountainTitle, path: mountainRoot }
 const permitOffice = 'https://www.dtsgb.gog.pk/mountaineering'
-const advisory = 'https://visitgilgitbaltistan.gov.pk/pages/news/47'
+const regulations = 'https://dtsgb.gog.pk/regulations'
 const conservation = 'https://www.cknp.org/karakoram-green-and-clean/'
 const featured = ['k2', 'nanga-parbat'].map(slug => peakByPath.get(mountainRoot + slug + '/')!)
 const dirTitle = (page: number) => mountainTitle + (page ? ' · Page ' + (page + 1) : '')
@@ -78,7 +78,9 @@ function Directory({ page }: { page: number }) {
       <div><Breadcrumbs title={title} path={path} />
         <p className="mt-label">Pakistan · Mountain directory</p>
         <h1>{title}</h1>
-        <p>Trace a skyline from the valley floor, compare the approaches and read the accounts of the people who climbed here.</p>
+        <p>{current.length === 3
+          ? `This part of the directory covers ${current[0].name} in ${current[0].valley}, ${current[1].name} in ${current[1].valley} and ${current[2].name} in ${current[2].valley}. Compare each peak’s elevation and valley, then open the guide for photographs, climbing records and notes on the approach. If you know a mountain by a different name, try that spelling in the search box to see matching entries across the full directory.`
+          : 'Trace a skyline from the valley floor, compare the approaches and read the accounts of the people who climbed here.'}</p>
       </div>
       <Landscape photo={photo} hero />
     </div></header>
@@ -132,10 +134,10 @@ function Planning({ p }: { p: Peak }) {
     '/tour/nanga-parbat-base-camp-trek/': 'Plan the northern base camp trek',
   }
   return <section id="visiting">
-    <h2>Planning a visit</h2>
+    <h2>Planning a visit to {p.valley}</h2>
     <p>{p.plan}</p>
     <p>{p.access} · Checked <time dateTime={p.checked}>{formatDate(p.checked)}</time></p>
-    <p>Check the <a href={permitOffice}>GB mountaineering directory</a> and the <a href={advisory}>permit and insurance advisory</a> for your dates, nationality and objective. Confirm cover for the activity, altitude and evacuation in writing. Carry waste back out and follow <a href={conservation}>local conservation guidance</a>.</p>
+    <p>Check the <a href={permitOffice}>GB mountaineering directory</a> and <a href={regulations}>official tourism regulations</a>. Ask the tourism department which permits apply to your route, dates and nationality. Get written confirmation from your insurer for the activity, altitude and evacuation. Carry waste back out and follow <a href={conservation}>local conservation guidance</a>.</p>
     {p.trips.map(path => {
       const trip = toursByPath.get(path)!
       return <Link className="mt-trip" key={path} href={path} prefetch={false}>
@@ -178,11 +180,11 @@ export function MountainPage({ path }: { path: string }) {
           {p.elevationNote && <p>{p.elevationNote}</p>}
           {p.extra.slice(0,1).map(photo => <Landscape key={photo.asset} photo={photo} />)}
         </section>
-        <section id="approach"><h2>Views and approaches</h2>
+        <section id="approach"><h2>Approaches and views of {p.name}</h2>
           {p.slug !== 'sia-kangri' && <p>{approaches[p.region]}</p>}
           <RouteNotes p={p} />
         </section>
-        <section id="climbing"><h2>Climbing history</h2><p>{p.climb} <a href={p.sources[0].url}>Climbing record ↗</a></p>
+        <section id="climbing"><h2>Climbing history of {p.name}</h2><p>{p.climb} <a href={p.sources[0].url}>Climbing record ↗</a></p>
           {p.extra.slice(1).map(photo => <Landscape key={photo.asset} photo={photo} />)}
         </section>
         <Planning p={p} />

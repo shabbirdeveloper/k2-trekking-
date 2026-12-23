@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { publishedGuides } from './supabase-blog.mjs'
 import nangmaValley from '../content/nangma-valley.mjs'
 import sharp from 'sharp'
+import { responsiveImages, socialCard } from './responsive-images.mjs'
 
 const project = fileURLToPath(new URL('../', import.meta.url))
 const media = path.join(project, 'public', 'media')
@@ -48,21 +49,18 @@ const shareCovers = new Set([
 
 await mkdir(social, { recursive: true })
 const peaks = JSON.parse(await readFile(path.join(content, 'mountains.json'), 'utf8'))
+await responsiveImages(project, sizes, peaks)
 const directoryCover = peaks.find(p => p.slug === 'k2' && p.status === 'published')?.extra[0]
 if (!directoryCover) throw new Error('Missing K2 directory cover')
 for (const { photo, status } of [...peaks, { status: 'published', photo: directoryCover }]) {
   if (status !== 'published') continue
   const original = path.join(project, 'public', 'mountains', photo.asset + '-' + photo.widths.at(-1) + '.webp')
-  await sharp(original).resize(1200, 630, { fit: 'contain', background: '#0b1c27' })
-    .jpeg({ quality: 85 }).toFile(path.join(social, photo.asset + '.jpg'))
+  await socialCard(sharp(original), path.join(social, photo.asset + '.jpg'))
 }
 for (const image of shareCovers) {
   if (!sizes[image]) throw new Error(`Missing share image: ${image}`)
   const filename = path.posix.basename(image)
-  await sharp(path.join(media, filename))
-    .resize(1200, 630, { fit: 'contain', background: '#0b1c27' })
-    .jpeg({ quality: 83, mozjpeg: true })
-    .toFile(path.join(social, filename.replace(/\.webp$/, '.jpg')))
+  await socialCard(sharp(path.join(media, filename)), path.join(social, filename.replace(/\.webp$/, '.jpg')))
 }
 
 await writeFile(path.join(content, 'generated-image-sizes.json'), `${JSON.stringify(sizes, null, 2)}\n`)
