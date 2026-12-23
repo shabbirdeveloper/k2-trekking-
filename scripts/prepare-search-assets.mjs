@@ -17,6 +17,24 @@ const localPosts = [nangmaValley]
 const reservedPaths = [...site.guides, ...localPosts].map(guide => guide.path)
 const posts = [...await publishedGuides(process.env, reservedPaths), ...localPosts]
 await writeFile(path.join(content, 'generated-blog-posts.json'), JSON.stringify(posts, null, 2) + '\n')
+const schedule = JSON.parse(await readFile(path.join(content, 'confirmed-departures.json'),'utf8'))
+const remote = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, '')
+if (remote && process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY) {
+  const url = new URL('/rest/v1/k2_departures', remote)
+  url.searchParams.set('select','path,start:start_date,end:end_date,usd,seats,verifiedOn:verified_on,validThrough:valid_through')
+  const response = await fetch(url, {
+    headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY },
+    redirect: 'error', signal: AbortSignal.timeout(15000),
+  })
+  if (!response.ok) throw new Error('Departure sync failed. Apply the admin migration and check the public policy.')
+  for (const row of await response.json()) {
+    if (!site.tours.some(t => t.path === row.path)) throw new Error('Unknown departure tour ' + row.path)
+    const index = schedule.findIndex(d => d.path === row.path && d.start === row.start)
+    if (index >= 0) schedule[index] = row
+    else schedule.push(row)
+  }
+}
+await writeFile(path.join(content,'generated-departures.json'),JSON.stringify(schedule)+'\n')
 const images = (await readdir(media)).filter(file => file.endsWith('.webp')).sort()
 const sizes = Object.fromEntries(await Promise.all(images.map(async file => {
   const { width, height } = await sharp(path.join(media, file)).metadata()

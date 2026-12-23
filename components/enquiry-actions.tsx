@@ -1,40 +1,14 @@
 'use client'
 
-import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { useState } from 'react'
 import { email, waMessage } from '../lib/contact'
+import { useSubmitEnquiry } from './submit-enquiry'
 
 export function EnquiryActions({ draft }: { draft: string }) {
-  const [available, setAvailable] = useState(false)
-  const [status, setStatus] = useState<'ready' | 'sending' | 'sent' | 'error' | 'limit'>('ready')
+  const { channel, status, send } = useSubmitEnquiry()
   const [copied, setCopied] = useState(false)
   const [manualCopy, setManualCopy] = useState(false)
-  const requestId = useRef('')
-
-  useEffect(() => {
-    const controller = new AbortController()
-    fetch('/api/enquiry', { signal: controller.signal, cache: 'no-store', redirect: 'error' })
-      .then(async response => response.ok && (await response.json()).configured === true)
-      .then(enabled => setAvailable(enabled))
-      .catch(() => {})
-    return () => controller.abort()
-  }, [])
-
-  async function send(event: MouseEvent<HTMLButtonElement>) {
-    const form = event.currentTarget.form
-    if (!form || !form.reportValidity() || status === 'sending' || status === 'sent') return
-    const values = new FormData(form)
-    setStatus('sending')
-    try {
-      requestId.current ||= crypto.randomUUID()
-      const response = await fetch('/api/enquiry', {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(25000),
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...Object.fromEntries(values), id: requestId.current }),
-      })
-      if (response.status === 429) return setStatus('limit')
-      setStatus(response.ok && (await response.json()).sent === true ? 'sent' : 'error')
-    } catch { setStatus('error') }
-  }
+  const preview = channel === 'preview'
 
   async function copy() {
     try {
@@ -45,15 +19,19 @@ export function EnquiryActions({ draft }: { draft: string }) {
 
   return <>
     <div aria-live="polite">
-      {status === 'sent' && <p>Your enquiry was accepted for email delivery. Your trip dates still need confirmation.</p>}
+      {status === 'sent' && <p>{preview ?
+        <>Test booking saved in this browser. <a href="/admin/"><u>View in admin</u></a></> :
+        'Booking request received. Our team still needs to confirm your dates.'}</p>}
       {status === 'error' && <p>We couldn’t confirm sending. Check before retrying, or use your email app or WhatsApp.</p>}
       {status === 'limit' && <p>Please wait 10 minutes before retrying, or contact us on WhatsApp.</p>}
     </div>
     {status !== 'sent' && <>
-      <p className="email-recipient">{available ? 'Send your enquiry directly to our team, or use your own email app.' : `Email your enquiry to ${email}`}</p>
+      <p className="email-recipient">{preview ? 'Local preview only. Use sample details. Test bookings stay in this browser and no email is sent.' :
+        channel === 'booking' ? 'Submit your trip and contact details to our Skardu team for follow-up.' :
+        channel === 'email' ? 'Send your enquiry directly to our team, or use your own email app.' : `Email your enquiry to ${email}`}</p>
       <div className="button-row">
-        {available && <button type="button" onClick={send} disabled={status === 'sending'}>
-          {status === 'sending' ? 'Sending…' : 'Send by email'}
+        {channel !== 'none' && <button type="button" onClick={send} disabled={status === 'sending'}>
+          {status === 'sending' ? 'Sending…' : preview ? 'Save test booking' : channel === 'booking' ? 'Submit booking request' : 'Send by email'}
         </button>}
         {status !== 'sending' && <>
           <button type="button" onClick={() => window.location.assign(`mailto:${email}?subject=Trip%20enquiry&body=${encodeURIComponent(draft)}`)}>

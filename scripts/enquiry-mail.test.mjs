@@ -52,3 +52,56 @@ test('does not claim delivery on SMTP errors and throttles repeated attempts',as
   assert.equal((await request(handler,data))[0],429)
   assert.equal(count,4)
 })
+
+const bookingEnv = {
+  NEXT_PUBLIC_SUPABASE_URL:'https://example.supabase.co',
+  NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_example',
+}
+
+test('website submission creates one admin booking before Gmail delivery, without client-controlled status', async () => {
+  const calls = []
+  const data = {...example(), group:'4', month:'July', status:'Confirmed', created_at:'2026-01-01'}
+  const handler = mail.createHandler({...env,...bookingEnv}, () => ({
+    sendMail:async msg => {
+      calls.push('mail')
+      assert.equal(msg.booking,undefined)
+      return {accepted:[inbox]}
+    }
+  }), async (url,init) => {
+    calls.push('save')
+    assert.equal(url,'https://example.supabase.co/rest/v1/k2_enquiries')
+    assert.equal(init.headers.apikey,bookingEnv.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)
+    assert.deepEqual(JSON.parse(init.body),{
+      id:data.id,name:data.name,contact:data.contact,tour:data.tour,
+      group_size:4,preferred_month:'July',question:data.question,
+    })
+    return new Response(null,{status:201})
+  })
+  assert.deepEqual(await request(handler,null,'GET'),[200,{configured:true,bookings:true}])
+  for (let i=0;i<2;i++) assert.deepEqual(await request(handler,data),[200,{saved:true,sent:true}])
+  assert.deepEqual(calls,['save','mail'])
+})
+
+test('bookings work without Gmail and retain records when notifications fail',async()=>{
+  const store = async () => new Response(null,{status:201})
+  const noMail = mail.createHandler(bookingEnv, undefined,store)
+  assert.deepEqual(await request(noMail,example()),[200,{saved:true}])
+  const brokenMail = mail.createHandler({...bookingEnv,...env},()=>({sendMail:async()=>{throw Error()}}),store)
+  assert.deepEqual(await request(brokenMail,example()),[200,{saved:true,sent:false}])
+})
+
+test('retries after a database failure and suppresses duplicate notifications across instances',async()=>{
+  let inserts=0, notifications=0
+  const data=example()
+  const handler=mail.createHandler({...env,...bookingEnv},()=>{notifications++},async()=>{
+    inserts++
+    if(inserts===1) return new Response(null,{status:503})
+    return Response.json({code:'23505'},{status:409})
+  })
+  assert.equal((await request(handler,{...data,company:'spam'}))[0],400)
+  assert.equal((await request(handler,{...data,month:'X'.repeat(41)}))[0],400)
+  assert.deepEqual(await request(handler,data),[502,{sent:false}])
+  assert.deepEqual(await request(handler,data),[200,{saved:true}])
+  assert.equal(inserts,2)
+  assert.equal(notifications,0)
+})

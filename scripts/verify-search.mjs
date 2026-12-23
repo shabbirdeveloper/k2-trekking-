@@ -190,6 +190,12 @@ function verifySchema(route, $) {
 }
 
 for (const [route, $] of routes) {
+  if (route === '/admin/') {
+    const robots = $('meta[name="robots"]').attr('content') || ''
+    verify(robots.includes('noindex') && robots.includes('nofollow') && !indexedRoutes.has(route), 'Private admin indexing')
+    verify(!$('script[src*="analytics.ahrefs.com"], .site-header, footer, .trip-bar').length, 'Admin must exclude tracking and public navigation')
+    continue
+  }
   const legacy = route === '/category/tours/'
   const title = normalize($('head title').text())
   const description = normalize($('meta[name="description"]').attr('content') ?? '')

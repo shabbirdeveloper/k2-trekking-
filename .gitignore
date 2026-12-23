@@ -6,6 +6,7 @@ next-env.d.ts
 .env*
 !.env.example
 content/generated-blog-posts.json
+content/generated-departures.json
 *.log
 content/generated-image-sizes.json
 public/social/

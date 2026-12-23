@@ -4,7 +4,7 @@ Standalone Next.js App Router project for the public K2 Trekking & Expedition we
 
 ## Start the project
 
-Use Node.js 24 LTS and run the following commands from this directory.
+Use Node.js 26 LTS and run the following commands from this directory.
 
 ```sh
 npm ci

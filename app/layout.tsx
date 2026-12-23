@@ -3,6 +3,7 @@ import localFont from 'next/font/local'
 import Link from 'next/link'
 import type { ReactNode } from 'react'
 import './site.css'
+import { PublicOnly } from '../components/public-only'
 import { noIndex, origin, site } from '../lib/site'
 import { organization } from '../lib/structured-data'
 import { brand, email, facebook, instagram, location, maps, phoneLabel, telephone, whatsapp } from '../lib/contact'
@@ -120,17 +121,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" className={`${montserrat.variable} ${poppins.variable}`}>
       <head>
-        {!noIndex && (
+        {!noIndex && <PublicOnly>
           <script src="https://analytics.ahrefs.com/analytics.js" data-key="/5rarPw9sNUtKQHwAsIDbA" async />
-        )}
+        </PublicOnly>}
       </head>
       <body>
         <a className="skip" href="#main">Skip to content</a>
-        <Header />
-        <MobileTripBar />
+        <PublicOnly><Header /><MobileTripBar /></PublicOnly>
         <main id="main">
           {children}
-          <div className="whatsapp-dock">
+          <PublicOnly><div className="whatsapp-dock">
             <a className="whatsapp-float" href={whatsapp} aria-label="Chat with K2 Trekking & Expedition on WhatsApp" target="_blank" rel="noreferrer">
               <svg className="whatsapp-symbol" aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M4.1 17.2a9.6 9.6 0 1 1 3.1 3L2 22l2.1-4.8Z" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinejoin="round" />
@@ -138,10 +138,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               </svg>
               <span className="whatsapp-label">WhatsApp <Arrow /></span>
             </a>
-          </div>
+          </div></PublicOnly>
         </main>
-        <Footer />
-        <JsonLd value={organization} />
+        <PublicOnly><Footer /><JsonLd value={organization} /></PublicOnly>
       </body>
     </html>
   )

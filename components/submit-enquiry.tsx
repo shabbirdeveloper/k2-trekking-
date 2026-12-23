@@ -1,46 +1,52 @@
 'use client'
 
-import { useRef, useState, type MouseEvent } from 'react'
+import { useEffect, useRef, useState, type MouseEvent } from 'react'
+import { isBookingPreview, submitTestBooking } from '../lib/booking-preview'
 
-const base = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, '')
-const apikey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
+type Channel = 'none' | 'email' | 'booking' | 'preview'
 
-export function SubmitEnquiry() {
-  const [status, setStatus] = useState<'ready' | 'pending' | 'done' | 'failed'>('ready')
+export function useSubmitEnquiry() {
+  const [channel, setChannel] = useState<Channel>('none')
+  const [status, setStatus] = useState<'ready' | 'sending' | 'sent' | 'error' | 'limit'>('ready')
   const requestId = useRef('')
-  if (!base || !apikey?.startsWith('sb_publishable_')) return null
+
+  useEffect(() => {
+    if (isBookingPreview()) {
+      setChannel('preview')
+      return
+    }
+    const controller = new AbortController()
+    fetch('/api/enquiry', { signal: controller.signal, cache: 'no-store', redirect: 'error' })
+      .then(async response => response.ok && response.json())
+      .then(info => {
+        if (info?.configured) setChannel(info.bookings ? 'booking' : 'email')
+      })
+      .catch(() => {})
+    return () => controller.abort()
+  }, [])
 
   async function send(event: MouseEvent<HTMLButtonElement>) {
     const form = event.currentTarget.form
-    if (!form || !form.reportValidity() || status === 'pending' || status === 'done') return
+    if (!form || !form.reportValidity() || status === 'sending' || status === 'sent') return
     const values = new FormData(form)
-    const read = (key: string) => String(values.get(key) ?? '').trim()
-    setStatus('pending')
+    setStatus('sending')
     try {
       requestId.current ||= crypto.randomUUID()
-      const result = await fetch(base + '/rest/v1/k2_enquiries', {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(15000),
-        headers: { apikey: apikey!, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
-        body: JSON.stringify({
-          id: requestId.current, name: read('name'), contact: read('contact'), tour: read('tour'),
-          preferred_month: read('month') || null, group_size: Number(read('group')) || null, question: read('question') || null,
-        }),
+      if (channel === 'preview') {
+        submitTestBooking(requestId.current, values)
+        setStatus('sent')
+        return
+      }
+      const response = await fetch('/api/enquiry', {
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(32000),
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...Object.fromEntries(values), id:requestId.current }),
       })
-      setStatus(result.ok ? 'done' : 'failed')
-    } catch {
-      setStatus('failed')
-    }
+      if (response.status === 429) return setStatus('limit')
+      const info = response.ok && await response.json()
+      setStatus(info.saved || info.sent ? 'sent' : 'error')
+    } catch { setStatus('error') }
   }
-  return <div className="online-enquiry">
-    {status !== 'done' && <>
-      <p>Submit directly to save your contact details and trip request with our Skardu team for follow-up.</p>
-      <button type="button" disabled={status === 'pending'} onClick={send}>
-        {status === 'pending' ? 'Submitting…' : 'Submit enquiry online'}
-      </button>
-    </>}
-    <p aria-live="polite">
-      {status === 'done' && 'Enquiry received. Your trip dates still need confirmation.'}
-      {status === 'failed' && 'We could not confirm receipt. Please try again or use WhatsApp or email.'}
-    </p>
-  </div>
+
+  return { channel, status, send }
 }
