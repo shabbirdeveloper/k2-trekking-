@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { BookingPolicy } from '../../components/booking-policy'
+import { TrekBudget } from '../../components/trek-budget'
 import { AboutPage } from '../../components/about-page'
 import { JsonLd } from '../../components/json-ld'
 import { EmailIcon, LocationIcon, PhoneIcon } from '../../components/contact-icons'
@@ -72,6 +73,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 function TourPage({ tour }: { tour: Tour }) {
+  const baseCamp = tour.path === '/tour/k2-base-camp-trek/'
   const duration = tour.duration && (/days?$/i.test(tour.duration) ? tour.duration : `${tour.duration} days`)
   const planning = planningForTour(tour.path)
   const packageData = packageSnippet(tour, planning?.summary)
@@ -101,7 +103,7 @@ function TourPage({ tour }: { tour: Tour }) {
       <div className="wrap detail-grid">
         <div className="detail-main">
           <section id="overvieww">
-            <h2 id="overview">Overview</h2>
+            <h2 id="overview">{baseCamp ? 'K2 Base Camp via the Baltoro Glacier' : 'Overview'}</h2>
             {planning && <div className="rich-text"><p className="trip-summary">{planning.summary}</p></div>}
             <RichText html={tour.overview} parentHeading={2} />
             {planningGuides.length > 0 && <div className="rich-text">
@@ -112,7 +114,7 @@ function TourPage({ tour }: { tour: Tour }) {
 
           <MountainReturns path={tour.path} />
           <section id="departure">
-            <h2>Departures and costs</h2>
+            <h2>{baseCamp ? 'K2 Base Camp trek price and sample departures' : 'Departures and costs'}</h2>
             {tour.confirmedPerPerson && <p className="standard-rate">The standard rate is <strong>{tour.price} per person</strong>.</p>}
             {tour.confirmedSeasonalRates && <p className="standard-rate">Rates range from <strong>{tour.price}</strong> depending on your travel dates.</p>}
             {planning?.scheduleNote && <p className="section-note">{planning.scheduleNote}</p>}
@@ -135,7 +137,7 @@ function TourPage({ tour }: { tour: Tour }) {
           </section>
 
           {tour.itinerary.length > 0 && <section id="itenery">
-            <h2 id="itinerary">Itinerary</h2>
+            <h2 id="itinerary">{baseCamp ? '20-day K2 Base Camp trek itinerary' : 'Itinerary'}</h2>
             <div className="accordion days">
               {tour.itinerary.map((day, index) => <details key={`${day.title}-${index}`} open={index === 0}>
                 <summary>{day.title}</summary>
@@ -180,6 +182,7 @@ function TourPage({ tour }: { tour: Tour }) {
 }
 
 function Article({ guide }: { guide: Guide }) {
+  const isBudget = guide.path === '/tours/k2-base-camp-trek-cost/'
   const formattedDate = formatDate(guide.date)
   const formattedUpdate = formatDate(guide.modified)
   const { faq, howTo } = articleMarkup(guide.content)
@@ -203,6 +206,7 @@ function Article({ guide }: { guide: Guide }) {
             <p>{planning.summary}</p>
             <p><Link href={planning.next.href} prefetch={false}>{planning.next.label}</Link></p>
           </div>}
+          {isBudget && <TrekBudget rate={Number(toursByPath.get('/tour/k2-base-camp-trek/')!.price.replace(/^US\$/, '').replaceAll(',', ''))} />}
           <RichText html={guide.content} />
           <MountainReturns path={guide.path} />
           <Link href="/blogs/" className="text-link">All travel guides <Arrow /></Link>

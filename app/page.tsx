@@ -84,7 +84,7 @@ export default function Home() {
 
       <section className="wrap trek-route" id="k2-route" aria-label="K2 Base Camp route guide">
         <SectionHeading title="Skardu to K2 Base Camp" href="/tour/k2-base-camp-trek/#itenery" link="Full 20-day itinerary">
-          Follow the route from the Skardu valley to the foot of K2.
+            Follow the route from Skardu to the foot of K2. <Link className="text-link" href="/tours/k2-base-camp-trek-cost/">Calculate your trek budget <Arrow /></Link>
         </SectionHeading>
         <TrekRoute />
       </section>

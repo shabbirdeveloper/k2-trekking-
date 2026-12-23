@@ -50,6 +50,13 @@ const home = routes.get('/')
 const card = home(`.tour-card:has(a[href="${baseCampTour}"]) .price`).first()
 verify(card.text().replace(/\s/g, '') === baseCampPrice, 'K2 Base Camp homepage price')
 const tourPage = routes.get(baseCampTour)
+const costPage = routes.get(baseCampGuide)
+const budget = costPage('#budget-calculator')
+verify(budget.find('dd').toArray().map(el => costPage(el).text()).join('|') ===
+  [baseCampPrice, 'US$660', 'US$1,540'].join('|'), 'K2 calculator price, advance and balance before JavaScript')
+verify(budget.find('a[href="' + baseCampTour + '#tour-enquiry"]').length === 1 &&
+  tourPage('#overvieww a[href="' + baseCampGuide + '#budget-calculator"]').length === 1,
+  'K2 budget and trip enquiry links')
 const priceCells = tourPage('#departure tbody td[data-label="Price (USD)"]')
 verify(priceCells.length > 0 && priceCells.toArray().every(el => normalize(tourPage(el).text()) === baseCampPrice),
   'K2 Base Camp departure prices must match the homepage')

@@ -1,6 +1,10 @@
 type GuidePlanning = { summary: string; next: { href: string; label: string } }
 
 const guides: Readonly<Partial<Record<string, GuidePlanning>>> = {
+  '/tours/k2-base-camp-trek-cost/': {
+    summary: 'Our 20-day K2 Base Camp Trek costs US$2,200 per person from Islamabad back to Islamabad. You pay US$660 to confirm your booking and US$1,540 later. The deposit counts towards the trek price. Add your travel to Islamabad and any expenses outside your written quote to estimate the full cost.',
+    next: { href: '/tour/k2-base-camp-trek/#itinerary', label: 'See the 20-day itinerary from Islamabad' },
+  },
   '/tours/best-k2-base-camp-trek/': {
     summary: 'The K2 Base Camp route starts at Askoli and climbs the Baltoro Glacier to Concordia before a day hike to base camp. Use this guide to see where the trail gains altitude, where the itinerary allows acclimatization and how the return route fits into a 20-day trip from Islamabad.',
     next: { href: '/tour/k2-base-camp-trek/#itenery', label: 'See the guided K2 Base Camp itinerary' },
