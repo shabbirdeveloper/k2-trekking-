@@ -83,6 +83,14 @@ test('Vercel Gmail settings notify only the configured inbox after a booking is 
   assert.equal(message.replyTo.address,data.contact)
 })
 
+test('accepts quoted settings and distinguishes missing email settings from working bookings',async()=>{
+  const settings = {...bookingEnv, ...productionMail, MAIL_TO:'MAIL_TO="' + inbox + '"', GMAIL_APP_PASSWORD:"'fake pass word test'"}
+  for(const enabled of [true,false]){
+    const handler = mail.createHandler(enabled ? settings : bookingEnv)
+    assert.deepEqual(await request(handler,null,'GET'),[200,{configured:true,bookings:true,mailConfigured:enabled}])
+  }
+})
+
 test('does not mix credential pairs or deliver to multiple recipients',async()=>{
   for(const overrides of [{K2_GMAIL_ADDRESS:inbox},{MAIL_TO:inbox+',other@gmail.com'},{MAIL_TO:inbox+'\r\nBcc: other@gmail.com'}]){
     const handler = mail.createHandler({...productionMail,...overrides})
@@ -118,7 +126,7 @@ test('website submission creates one admin booking before Gmail delivery, withou
     })
     return new Response(null,{status:201})
   })
-  assert.deepEqual(await request(handler,null,'GET'),[200,{configured:true,bookings:true}])
+  assert.deepEqual(await request(handler,null,'GET'),[200,{configured:true,bookings:true,mailConfigured:true}])
   for (let i=0;i<2;i++) assert.deepEqual(await request(handler,data),[200,{saved:true,sent:true}])
   assert.deepEqual(calls,['save','mail'])
 })

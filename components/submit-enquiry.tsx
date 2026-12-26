@@ -4,6 +4,8 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react'
 import { isBookingPreview, submitTestBooking } from '../lib/booking-preview'
 
 type Channel = 'none' | 'email' | 'booking' | 'preview'
+// Production redirects slashless URLs. Both requests intentionally reject redirects.
+const enquiryEndpoint = '/api/enquiry/'
 
 export function useSubmitEnquiry() {
   const [channel, setChannel] = useState<Channel>('none')
@@ -16,7 +18,7 @@ export function useSubmitEnquiry() {
       return
     }
     const controller = new AbortController()
-    fetch('/api/enquiry', { signal: controller.signal, cache: 'no-store', redirect: 'error' })
+    fetch(enquiryEndpoint, { signal: controller.signal, cache: 'no-store', redirect: 'error' })
       .then(async response => response.ok && response.json())
       .then(info => {
         if (info?.configured) setChannel(info.bookings ? 'booking' : 'email')
@@ -37,7 +39,7 @@ export function useSubmitEnquiry() {
         setStatus('sent')
         return
       }
-      const response = await fetch('/api/enquiry', {
+      const response = await fetch(enquiryEndpoint, {
         method: 'POST', redirect: 'error', signal: AbortSignal.timeout(32000),
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...Object.fromEntries(values), id:requestId.current }),
