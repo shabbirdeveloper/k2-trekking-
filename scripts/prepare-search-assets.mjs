@@ -5,6 +5,7 @@ import { publishedGuides } from './supabase-blog.mjs'
 import nangmaValley from '../content/nangma-valley.mjs'
 import sharp from 'sharp'
 import { responsiveImages, socialCard } from './responsive-images.mjs'
+import { enquiryBanner } from './enquiry-banner.mjs'
 
 const project = fileURLToPath(new URL('../', import.meta.url))
 const media = path.join(project, 'public', 'media')
@@ -48,6 +49,7 @@ const shareCovers = new Set([
 ])
 
 await mkdir(social, { recursive: true })
+await enquiryBanner(project, site.logo)
 const peaks = JSON.parse(await readFile(path.join(content, 'mountains.json'), 'utf8'))
 await responsiveImages(project, sizes, peaks)
 const directoryCover = peaks.find(p => p.slug === 'k2' && p.status === 'published')?.extra[0]

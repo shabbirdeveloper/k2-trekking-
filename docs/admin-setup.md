@@ -33,7 +33,7 @@ Set these server-only variables in Vercel Production and redeploy.
 
 The older `K2_GMAIL_ADDRESS` and `K2_GMAIL_APP_PASSWORD` pair takes precedence if either value is set. Remove both when switching to the new names.
 
-Check a test enquiry in Admin → Bookings and look for “New trip enquiry from the website” in the destination inbox. A successful admin save alone does not confirm mail delivery.
+Check a test enquiry in Admin → Bookings and look for “New trip enquiry” followed by the tour and reference in the destination inbox. A successful admin save alone does not confirm mail delivery.
 
 ## Daily use
 

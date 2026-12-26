@@ -44,6 +44,45 @@ test('rejects cross-site traffic, spam and malformed submissions',async()=>{
     assert.equal((await request(handler,{...example(),...bad}))[0],400)
   }
 })
+
+test('branded enquiries escape guest input, preserve line breaks and link to saved bookings',async()=>{
+  const messages = []
+  const handler = mail.createHandler({...bookingEnv,...env},()=>({
+    sendMail:async msg=>{messages.push(msg);return {accepted:[inbox]}}
+  }),async()=>new Response(null,{status:201}))
+  const data = {...example(), name:'Alice & <Bob>', tour:'K2 & Baltoro', group:'1', month:'July',
+    contact:'traveller+trek@example.org',question:'First line\r\n<img src=x onerror="bad">'}
+  await request(handler,data)
+  const {html,text,subject} = messages[0]
+  assert.ok(subject.includes('K2 & Baltoro'))
+  assert.ok(subject.includes(data.id.slice(0,8).toUpperCase()))
+  assert.ok(html.includes('Alice &amp; &lt;Bob&gt;'))
+  assert.ok(html.includes('K2 &amp; Baltoro'))
+  assert.ok(html.includes('First line<br>&lt;img'))
+  assert.ok(!html.includes('<img src=x'))
+  assert.ok(html.includes('1 traveller<'))
+  assert.ok(html.includes('July'))
+  assert.ok(html.includes('mailto:traveller%2Btrek@example.org'))
+  assert.ok(html.includes(origin+'/admin/'))
+  assert.ok(text.includes(data.question))
+  assert.ok(text.includes(data.contact))
+})
+
+test('WhatsApp links require an international number and empty details stay hidden',async()=>{
+  const messages = []
+  const handler=mail.createHandler(env,()=>({
+    sendMail:async msg=>{messages.push(msg);return {accepted:[inbox]}}
+  }))
+  for (const contact of ['+44 7700 900123','00447700900123','07700 900123']) {
+    await request(handler,{...example(),contact,question:''})
+  }
+  for(const [index,{html,text}] of messages.entries()){
+    assert.equal(html.includes('https://wa.me/447700900123'),index<2)
+    assert.equal(text.includes('https://wa.me/447700900123'),index<2)
+    assert.doesNotMatch(html,/mailto:|Open dashboard|Trip month|Group size|Traveller’s message/)
+  }
+  assert.equal(messages.length,3)
+})
 test('does not claim delivery on SMTP errors and throttles repeated attempts',async()=>{
   let count=0
   const handler=mail.createHandler(env,()=>({sendMail:async()=>{count++;throw Error('mail unavailable')}}))
