@@ -23,6 +23,18 @@ To revoke access, replace the placeholder and run this in the project's SQL edit
 delete from public.k2_admins where user_id = '<auth-user-uuid>'::uuid;
 ```
 
+## Booking notifications
+
+Set these server-only variables in Vercel Production and redeploy.
+
+- `GMAIL_USER` is the Gmail address sending the notifications.
+- `GMAIL_APP_PASSWORD` is that account's Google app password. Keep it out of source control.
+- `MAIL_TO` selects one Gmail inbox. Leaving it blank sends notifications to the sender's inbox.
+
+The older `K2_GMAIL_ADDRESS` and `K2_GMAIL_APP_PASSWORD` pair takes precedence if either value is set. Remove both when switching to the new names.
+
+Check a test enquiry in Admin → Bookings and look for “New trip enquiry from the website” in the destination inbox. A successful admin save alone does not confirm mail delivery.
+
 ## Daily use
 
 - **Blog posts** — The original site articles open in a new tab and are read-only here. New dashboard posts have a fixed URL slug. Save a draft, preview it and select the publication checkbox when ready. Saving a published post with that checkbox cleared returns it to draft.

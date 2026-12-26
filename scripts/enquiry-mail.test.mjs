@@ -58,6 +58,47 @@ const bookingEnv = {
   NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY:'sb_publishable_example',
 }
 
+const productionMail = { GMAIL_USER:' Sender.Test@Gmail.com ', GMAIL_APP_PASSWORD:'fake pass word test', MAIL_TO:inbox }
+test('Vercel Gmail settings notify only the configured inbox after a booking is saved', async () => {
+  const calls = []
+  let auth, message
+  const handler = mail.createHandler({...bookingEnv,...productionMail}, options => {
+    auth = options.auth
+    return {sendMail:async msg => {
+      calls.push('notify')
+      message = msg
+      return {accepted:[inbox]}
+    }}
+  }, async () => {
+    calls.push('save')
+    return new Response(null,{status:201})
+  })
+  const data = {...example(), to:'other@example.org', bcc:'other@example.org', MAIL_TO:'other@example.org'}
+  assert.deepEqual(await request(handler,data),[200,{saved:true,sent:true}])
+  assert.deepEqual(calls,['save','notify'])
+  assert.deepEqual(auth,{user:'sender.test@gmail.com',pass:'fakepasswordtest'})
+  assert.equal(message.from.address,auth.user)
+  assert.equal(message.to,inbox)
+  assert.equal(message.bcc,undefined)
+  assert.equal(message.replyTo.address,data.contact)
+})
+
+test('does not mix credential pairs or deliver to multiple recipients',async()=>{
+  for(const overrides of [{K2_GMAIL_ADDRESS:inbox},{MAIL_TO:inbox+',other@gmail.com'},{MAIL_TO:inbox+'\r\nBcc: other@gmail.com'}]){
+    const handler = mail.createHandler({...productionMail,...overrides})
+    assert.deepEqual(await request(handler,null,'GET'),[200,{configured:false}])
+  }
+})
+
+test('acceptance must match the selected inbox, defaulting to the sender', async () => {
+  for (const destination of ['',inbox]) {
+    const handler = mail.createHandler({...bookingEnv,...productionMail,MAIL_TO:destination},
+      () => ({sendMail:async()=>({accepted:['sender.test@gmail.com']})}),
+      async () => new Response(null,{status:201}))
+    assert.deepEqual(await request(handler,example()),[200,{saved:true,sent:!destination}])
+  }
+})
+
 test('website submission creates one admin booking before Gmail delivery, without client-controlled status', async () => {
   const calls = []
   const data = {...example(), group:'4', month:'July', status:'Confirmed', created_at:'2026-01-01'}
