@@ -10,8 +10,8 @@ const guides: Readonly<Partial<Record<string, GuidePlanning>>> = {
     next: { href: '/tour/k2-base-camp-trek/#itenery', label: 'See the guided K2 Base Camp itinerary' },
   },
   '/tours/k2-base-camp-trek-blog/': {
-    summary: 'Preparing for the K2 Base Camp trek involves choosing a travel window, building fitness for consecutive walking days and packing for camping on a glacier route. This guide brings together packing, season and difficulty considerations so you can discuss your plans with the local team before requesting a departure.',
-    next: { href: '/tour/k2-base-camp-trek/#tour-enquiry', label: 'Ask the Skardu team about a K2 trek departure' },
+    summary: 'The K2 Base Camp Trek is a strenuous hike. On our 20-day trip, you walk for 12 days, including 10 in a row after the rest day at Paiju. The biggest test for many hikers is getting up the morning after visiting base camp and starting the five-day walk back to Askoli.',
+    next: { href: '/tour/k2-base-camp-trek/', label: 'See the 20-day K2 Base Camp Trek itinerary and price' },
   },
   '/tours/concordia-k2-trek/': {
     summary: 'Concordia is where the Baltoro and Godwin-Austen glaciers meet in Pakistan’s Karakoram. On the standard K2 Base Camp itinerary, trekkers reach Concordia after Goro II and continue toward the base of K2 on a separate day. This guide describes the approach and the mountains visible along the way.',

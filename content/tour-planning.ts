@@ -59,7 +59,7 @@ const planning: Readonly<Partial<Record<string, TourPlanning>>> = {
   },
   'k2-base-camp-trek': {
     summary: 'The 20-day guided K2 Base Camp Trek costs US$2,200 per person and starts in Islamabad. Travel through Skardu to Askoli, then follow the Baltoro Glacier to Concordia. Visit K2 Base Camp on a day hike and return via Askoli. The Gondogoro La crossing is a separate package.',
-    guides: ['/tours/k2-base-camp-trek-cost/', '/tours/best-k2-base-camp-trek/', '/tours/pakistan-trekking-permit/', '/tours/concordia-k2-trek/'],
+    guides: ['/tours/k2-base-camp-trek-cost/', '/tours/best-k2-base-camp-trek/', '/tours/k2-base-camp-trek-blog/', '/tours/pakistan-trekking-permit/', '/tours/concordia-k2-trek/'],
     faq: [
       { question: 'How many days does the K2 Base Camp package take?', answer: 'The published package runs for 20 days from Islamabad back to Islamabad. It includes the Skardu transfers, time to acclimatize at Paiju, the base camp visit and the return trek to Askoli.' },
       { question: 'When do trekkers reach Concordia and K2 Base Camp?', answer: 'The sample itinerary reaches Concordia on day 11 and visits K2 Base Camp on day 12. The K2 Base Camp visit is a day hike, with the actual schedule subject to conditions.' },
